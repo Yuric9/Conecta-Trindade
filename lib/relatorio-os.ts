@@ -8,6 +8,7 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { getCategoriaInfo, normalizeCategoria } from '@/lib/types';
 import { normalizarStatusOS } from '@/lib/os-status';
+import { normalizarBairro, nomeBairroLegivel } from '@/lib/regioes';
 
 export interface LinhaRelatorio {
   categoria: string;
@@ -20,6 +21,8 @@ export interface LinhaRelatorio {
   concluido_em: string | null;
   coordenador_id: string | null;
   regiao_id: number | null;
+  /** Bairro cadastrado (ou o que o cidadão digitou) */
+  bairro: string | null;
   cobrancas: number;
 }
 
@@ -67,6 +70,39 @@ export function periodoPadrao(id: IdPeriodo, hoje = new Date()): Periodo {
   }
 }
 
+/**
+ * Período de comparação, do mesmo tamanho e logo antes:
+ * "este mês até dia 9" → mês passado até dia 9; "mês passado" → o mês
+ * anterior a ele; "este ano" → mesmo trecho do ano passado; o resto volta
+ * o mesmo número de dias.
+ */
+export function periodoAnterior(id: IdPeriodo | 'personalizado', p: Periodo): Periodo {
+  const volta = (d: Date, meses: number) => new Date(d.getFullYear(), d.getMonth() - meses, d.getDate());
+  let inicio: Date;
+  let fim: Date;
+  if (id === 'este_mes' || id === 'mes_passado') {
+    inicio = volta(p.inicio, 1);
+    fim = volta(p.fim, 1);
+    // "até dia 31" num mês com 30 dias: para no fim do mês anterior
+    if (id === 'este_mes' && fim > p.inicio) fim = p.inicio;
+  } else if (id === 'este_ano') {
+    inicio = volta(p.inicio, 12);
+    fim = volta(p.fim, 12);
+  } else {
+    const dias = Math.round((p.fim.getTime() - p.inicio.getTime()) / 86400000);
+    fim = p.inicio;
+    inicio = new Date(p.inicio.getFullYear(), p.inicio.getMonth(), p.inicio.getDate() - dias);
+  }
+  const ultimo = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate() - 1);
+  return { inicio, fim, rotulo: `${dataBR(inicio)} a ${dataBR(ultimo)}` };
+}
+
+/** Variação em % (null quando não dá para comparar) */
+export function variacao(agora: number, antes: number): number | null {
+  if (antes === 0) return null;
+  return Math.round(((agora - antes) / antes) * 100);
+}
+
 /** Período escolhido à mão (datas "aaaa-mm-dd", com o último dia incluído) */
 export function periodoPersonalizado(de: string, ate: string): Periodo | null {
   const [a1, m1, d1] = de.split('-').map(Number);
@@ -90,6 +126,7 @@ function daLinha(r: any): LinhaRelatorio {
     concluido_em: r.concluido_em ?? null,
     coordenador_id: r.coordenador_id ?? null,
     regiao_id: r.regiao_id ?? null,
+    bairro: r.bairro?.trim() || null,
     cobrancas: Number(r.cobrancas) || 0,
   };
 }
@@ -148,6 +185,8 @@ export interface Relatorio {
   porCoordenador: (LinhaGrupo & { tempoExecucaoHoras: number | null })[];
   /** Uma linha por região (chave '1'..'4'); O.S. sem região ficam de fora */
   porRegiao: LinhaGrupo[];
+  /** Bairros, do que mais pediu ao que menos pediu */
+  porBairro: LinhaGrupo[];
 }
 
 const horas = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 3600000;
@@ -268,7 +307,20 @@ export function calcularRelatorio(linhas: LinhaRelatorio[], nomeCoordenador: (id
     (k) => `Região ${k}`
   ).sort((a, b) => a.chave.localeCompare(b.chave));
 
-  return { resumo: contar(linhas), porServico, porMes, porRua, porCoordenador, porRegiao };
+  const nomesBairro = new Map<string, string>();
+  const porBairro = agrupar(
+    linhas,
+    (l) => {
+      if (!l.bairro) return null;
+      const chave = normalizarBairro(l.bairro);
+      if (!nomesBairro.has(chave)) nomesBairro.set(chave, nomeBairroLegivel(l.bairro));
+      return chave;
+    },
+    (k) => nomesBairro.get(k) ?? k
+  )
+    .sort((a, b) => b.recebidos - a.recebidos || a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
+
+  return { resumo: contar(linhas), porServico, porMes, porRua, porCoordenador, porRegiao, porBairro };
 }
 
 /** "2,5 dias" / "18 h" */
