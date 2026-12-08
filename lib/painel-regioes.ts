@@ -52,7 +52,7 @@ const HORA = 3600000;
 function linhaVazia(regiaoId: number | null): LinhaRegiao {
   return {
     regiao_id: regiaoId,
-    nome: regiaoId ? `Região ${regiaoId}` : null,
+    nome: regiaoId ? `Regional ${regiaoId}` : null,
     secretario_nome: null,
     abertas: 0,
     na_fila: 0,

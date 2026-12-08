@@ -210,7 +210,7 @@ export function nomePapel(perfil: PerfilPapel | null | undefined, regioes?: { id
   if (!papel) return '';
   const esc = escopoOS(perfil);
   if (papel === 'secretaria' && esc.tipo === 'regiao') {
-    const nome = regioes?.find((r) => r.id === esc.regiaoId)?.nome || `Região ${esc.regiaoId}`;
+    const nome = regioes?.find((r) => r.id === esc.regiaoId)?.nome || `Regional ${esc.regiaoId}`;
     return `Zeladoria Urbana – ${nome}`;
   }
   return NOME_PAPEL[papel];

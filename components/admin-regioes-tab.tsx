@@ -95,7 +95,7 @@ export default function AdminRegioesTab() {
     }
   };
 
-  const nomeRegiao = (id: RegiaoId) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
+  const nomeRegiao = (id: RegiaoId) => regioes.find((r) => r.id === id)?.nome || `Regional ${id}`;
 
   const contagem = useMemo(() => {
     const porRegiao: Record<string, number> = { SEM: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -252,7 +252,7 @@ export default function AdminRegioesTab() {
       {/* As 4 regiões */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {REGIAO_IDS.map((id) => {
-          const regiao = regioes.find((r) => r.id === id) || { id, nome: `Região ${id}`, secretarioNome: null, telefone: null };
+          const regiao = regioes.find((r) => r.id === id) || { id, nome: `Regional ${id}`, secretarioNome: null, telefone: null };
           const cor = COR_REGIAO[id];
           return (
             <Card key={id} className={`border ${cor.borda} ${cor.fundo} shadow-sm`}>

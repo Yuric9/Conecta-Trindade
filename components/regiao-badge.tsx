@@ -22,7 +22,7 @@ export function RegiaoBadge({
   const cor = COR_REGIAO[regiaoId];
   return (
     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${cor.fundo} ${cor.texto} ${cor.borda} ${className}`}>
-      {nome || `Região ${regiaoId}`}
+      {nome || `Regional ${regiaoId}`}
     </span>
   );
 }

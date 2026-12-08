@@ -47,8 +47,8 @@ export const COR_REGIAO: Record<RegiaoId, { fundo: string; texto: string; borda:
   4: { fundo: 'bg-rose-50', texto: 'text-rose-800', borda: 'border-rose-200' },
 };
 
-/** Bairro de referência de cada região (1 = Centro, com o cemitério). */
-const REFERENCIA_REGIAO: Record<RegiaoId, string> = {
+/** Bairro de referência de cada região (1 = Centro, com o cemitério). Só para consulta: na tela aparece "Regional N". */
+export const REFERENCIA_REGIAO: Record<RegiaoId, string> = {
   1: 'Centro',
   2: 'Monte Sinay',
   3: 'Pontakayana',
@@ -57,7 +57,7 @@ const REFERENCIA_REGIAO: Record<RegiaoId, string> = {
 
 export const REGIOES_PADRAO: Regiao[] = REGIAO_IDS.map((id) => ({
   id,
-  nome: `Região ${id} – ${REFERENCIA_REGIAO[id]}`,
+  nome: `Regional ${id}`,
   secretarioNome: null,
   telefone: null,
 }));

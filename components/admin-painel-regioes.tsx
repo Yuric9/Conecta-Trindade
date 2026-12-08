@@ -84,7 +84,7 @@ export default function AdminPainelRegioes({ papel, regiaoId }: Props) {
 
   const podeCobrar = papel === 'admin' || papel === 'central';
   const nomeRegiao = useCallback(
-    (id: number) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`,
+    (id: number) => regioes.find((r) => r.id === id)?.nome || `Regional ${id}`,
     [regioes]
   );
 

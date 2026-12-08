@@ -48,7 +48,7 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
   // 'TODAS', 'SEM' (sem região) ou o número da região
   const [filtroRegiao, setFiltroRegiao] = useState<string>('TODAS');
   const { regioes } = useRegioes();
-  const nomeRegiao = (id: number) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
+  const nomeRegiao = (id: number) => regioes.find((r) => r.id === id)?.nome || `Regional ${id}`;
 
   const carregar = useCallback(async () => {
     setCarregando(true);
