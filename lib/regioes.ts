@@ -126,9 +126,10 @@ const SETORES_POR_REGIAO: Record<RegiaoId, string[]> = {
     'Residencial Maria Monteiro', 'Maria Monteiro',
   ],
   4: [
-    'Setor Palmares', SETORES_FORA_DO_CRONOGRAMA.donaIris, 'Maysa', 'Setor Maysa - Av. Elisabeth M.',
+    // Maysa: só os setores Maysa (I), II e III; os outros nomes do cronograma são referências da coleta
+    'Setor Palmares', SETORES_FORA_DO_CRONOGRAMA.donaIris, 'Maysa', 'Maysa II', 'Maysa III',
     // Pela leitura das imagens; o admin ajusta se preciso
-    'Maysa II', 'Maysa III', 'Maysa Cascalheira', 'Jardim Ipanema', 'Setor dos Bandeirantes',
+    'Jardim Ipanema', 'Setor dos Bandeirantes',
   ],
 };
 
