@@ -303,7 +303,7 @@ AS $$
     RETURNING n.*
   )
   SELECT m.id, m.tipo, m.email, m.nome, m.detalhe,
-         c.protocolo, c.categoria_servico::text, c.endereco, c.bairro, c.resposta_cidadao
+         c.protocolo::text, c.categoria_servico::text, c.endereco::text, c.bairro::text, c.resposta_cidadao::text
   FROM marcados m
   LEFT JOIN public.chamados c ON c.id = m.chamado_id
   ORDER BY m.id;
