@@ -29,12 +29,27 @@ CREATE TRIGGER trigger_regioes_updated_at
   BEFORE UPDATE ON public.regioes
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
+-- Referência de cada região (desenhos no mapa enviados pela Prefeitura):
+--  1 = Centro (com o cemitério), 2 = Setor Monte Sinay,
+--  3 = Setor Pontakayana, 4 = Conjunto Dona Íris.
 INSERT INTO public.regioes (id, nome) VALUES
-  (1, 'Região 1'),
-  (2, 'Região 2'),
-  (3, 'Região 3'),
-  (4, 'Região 4')
+  (1, 'Região 1 – Centro'),
+  (2, 'Região 2 – Monte Sinay'),
+  (3, 'Região 3 – Pontakayana'),
+  (4, 'Região 4 – Dona Íris')
 ON CONFLICT (id) DO NOTHING;
+
+-- Banco que já tinha os nomes provisórios ("Região 1"...): troca só
+-- esses, sem mexer em um nome que o admin já tenha editado.
+UPDATE public.regioes r
+SET nome = v.nome
+FROM (VALUES
+  (1, 'Região 1 – Centro'),
+  (2, 'Região 2 – Monte Sinay'),
+  (3, 'Região 3 – Pontakayana'),
+  (4, 'Região 4 – Dona Íris')
+) AS v(id, nome)
+WHERE r.id = v.id AND r.nome = 'Região ' || v.id;
 
 CREATE TABLE IF NOT EXISTS public.bairros (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
