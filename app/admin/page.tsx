@@ -73,6 +73,7 @@ const AdminMap = dynamic(() => import('@/components/admin-map'), {
 });
 import AdminUsersTab from '@/components/admin-users-tab';
 import AdminOrgaosTab from '@/components/admin-orgaos-tab';
+import AdminRegioesTab from '@/components/admin-regioes-tab';
 import AdminConfigTab from '@/components/admin-config-tab';
 import AdminModalEditChamado from '@/components/admin-modal-edit-chamado';
 import AdminModalNovoChamado from '@/components/admin-modal-novo-chamado';
@@ -473,7 +474,7 @@ export default function AdminPage() {
   const [pedidoMotivo, setPedidoMotivo] = useState<PedidoMotivo | null>(null);
   const [respondendo, setRespondendo] = useState<Chamado | null>(null);
   const [adminTab, setAdminTab] = useState<
-    'fila' | 'dashboard' | 'chamados' | 'coordenadores' | 'usuarios' | 'orgaos' | 'mapa' | 'rsu' | 'relatorios' | 'configuracoes'
+    'fila' | 'dashboard' | 'chamados' | 'coordenadores' | 'usuarios' | 'regioes' | 'orgaos' | 'mapa' | 'rsu' | 'relatorios' | 'configuracoes'
   >('chamados');
 
   const isFiscalOrAdmin = Boolean(
@@ -489,7 +490,7 @@ export default function AdminPage() {
   // Usuários, prédios, coleta e configurações são só do administrador
   const abasPermitidas: AbaAdmin[] =
     papel === 'admin'
-      ? ['dashboard', 'chamados', 'coordenadores', 'usuarios', 'orgaos', 'mapa', 'rsu', 'relatorios', 'configuracoes']
+      ? ['dashboard', 'chamados', 'coordenadores', 'usuarios', 'regioes', 'orgaos', 'mapa', 'rsu', 'relatorios', 'configuracoes']
       : ['fila', 'chamados', 'coordenadores', 'mapa', 'relatorios'];
 
   // Cada um começa vendo a própria fila
@@ -585,6 +586,8 @@ export default function AdminPage() {
           categoria: normalizeCategoria(c.categoria_servico || c.categoria || existing?.categoria),
           descricao: c.descricao || existing?.descricao || '',
           endereco_texto: c.endereco || c.endereco_texto || existing?.endereco_texto || 'Trindade - GO',
+          bairro: c.bairro ?? existing?.bairro ?? null,
+          bairro_id: c.bairro_id ?? existing?.bairro_id ?? null,
           // Sem localização salva, o chamado não aparece no mapa (antes
           // todos caíam empilhados no centro da cidade).
           latitude: c.latitude ?? existing?.latitude ?? (null as any),
@@ -1020,6 +1023,7 @@ export default function AdminPage() {
       categoria: novo.categoria || 'ILUMINACAO',
       descricao: novo.descricao || '',
       endereco_texto: novo.endereco_texto || 'Trindade - GO',
+      bairro: novo.bairro ?? null,
       latitude: novo.latitude || -16.6496,
       longitude: novo.longitude || -49.4912,
       fotos: novo.fotos || [],
@@ -1242,6 +1246,7 @@ export default function AdminPage() {
             { id: 'chamados' as const, label: 'Ordens de Serviço', icon: ClipboardList, badge: chamados.length },
             { id: 'coordenadores' as const, label: 'Coordenadores', icon: HardHat },
             { id: 'usuarios' as const, label: 'Usuários', icon: UsersRound, badge: profiles.length },
+            { id: 'regioes' as const, label: 'Regiões e bairros', icon: MapIcon },
             { id: 'orgaos' as const, label: 'Prédios públicos', icon: Building2, badge: orgaos.length },
             { id: 'mapa' as const, label: 'Mapa', icon: MapPinned },
             { id: 'rsu' as const, label: 'Coleta de lixo', icon: Truck },
@@ -1548,6 +1553,13 @@ export default function AdminPage() {
               onDefinirSenha={handleDefinirSenha}
               onDeleteProfile={handleDeleteProfile}
             />
+          </div>
+        )}
+
+        {/* Tab: Regiões de Zeladoria Urbana e bairros */}
+        {adminTab === 'regioes' && (
+          <div className="mb-6">
+            <AdminRegioesTab />
           </div>
         )}
 

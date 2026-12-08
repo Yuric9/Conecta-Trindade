@@ -27,8 +27,30 @@ const COLUNAS_PAINEL = [
   'observacoes_internas', 'resposta_cidadao', 'latitude', 'longitude', 'cidadao_id',
   'coordenador_id', 'na_secretaria_em', 'encaminhado_em', 'iniciado_em', 'executado_em',
   'concluido_em', 'visualizado_em', 'foto_execucao_url', 'respondido_em', 'cobrado_em', 'cobrancas',
-  'arquivado_em', 'fotos_expiradas_em', 'created_at', 'updated_at',
+  'arquivado_em', 'fotos_expiradas_em', 'bairro', 'bairro_id', 'created_at', 'updated_at',
 ].join(',');
+
+// Banco ainda sem a migration 20261208000002 (colunas bairro e bairro_id):
+// as mesmas colunas, menos as do bairro. Assim o portal não para se o código
+// for publicado antes de a migration ser aplicada.
+const COLUNAS_PAINEL_SEM_BAIRRO = COLUNAS_PAINEL.split(',')
+  .filter((c) => c !== 'bairro' && c !== 'bairro_id')
+  .join(',');
+
+/** O erro é "coluna bairro não existe"? (PostgREST: PGRST204; Postgres: 42703) */
+function faltaColunaBairro(erro: any): boolean {
+  return (erro?.code === 'PGRST204' || erro?.code === '42703') && /bairro/.test(String(erro?.message || ''));
+}
+
+/** Roda a consulta com as colunas do bairro; se o banco não as tiver, repete sem elas. */
+async function comOuSemBairro(
+  consulta: (colunas: string) => PromiseLike<{ data: any; error: any }>
+): Promise<{ data: any; error: any }> {
+  const resultado = await consulta(COLUNAS_PAINEL);
+  if (!faltaColunaBairro(resultado.error)) return resultado;
+  console.warn('[API Chamados] Banco sem as colunas de bairro: aplique a migration 20261208000002.');
+  return consulta(COLUNAS_PAINEL_SEM_BAIRRO);
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,6 +113,8 @@ export async function POST(req: NextRequest) {
     const categoria = (body.categoria_servico || body.categoria || '').toString().trim();
     const descricao = (body.descricao || '').toString().trim();
     const endereco = (body.endereco || '').toString().trim();
+    // Bairro opcional: espaços repetidos viram um só; vazio vira null
+    const bairro = (body.bairro || '').toString().trim().replace(/\s+/g, ' ') || null;
     const foto_url = body.foto_url || body.foto || null;
 
     // Localização opcional: só aceita pontos dentro de Trindade
@@ -141,6 +165,7 @@ export async function POST(req: NextRequest) {
     if (nome.length > 150) errosValidacao.push('O nome pode ter no máximo 150 caracteres');
     if (telefone.length > 40) errosValidacao.push('Telefone inválido');
     if (endereco.length > 500) errosValidacao.push('O endereço pode ter no máximo 500 caracteres');
+    if (bairro && bairro.length > 120) errosValidacao.push('O bairro pode ter no máximo 120 caracteres');
     if (descricao.length > 3000) errosValidacao.push('A descrição pode ter no máximo 3.000 caracteres');
     if (foto_url !== null && foto_url !== undefined && foto_url !== '') {
       if (
@@ -177,7 +202,7 @@ export async function POST(req: NextRequest) {
     const timestampAtual = new Date().toISOString();
     const statusInicial: StatusChamado = 'Pendente';
 
-    const novoChamado: ChamadoRow = {
+    const novoChamado: ChamadoRow & { bairro: string | null; bairro_id: string | null } = {
       id: chamadoId,
       protocolo,
       nome_cidadao: nome,
@@ -186,6 +211,9 @@ export async function POST(req: NextRequest) {
       categoria_servico: categoria,
       descricao,
       endereco,
+      bairro,
+      // O banco preenche bairro_id sozinho (gatilho); no modo demonstração fica vazio
+      bairro_id: null,
       foto_url: typeof foto_url === 'string' ? foto_url : null,
       status: statusInicial,
       created_at: timestampAtual,
@@ -217,7 +245,7 @@ export async function POST(req: NextRequest) {
           if (admin && caminho) await admin.storage.from(BUCKET_FOTOS).remove([caminho]);
         };
 
-        const { error: dbError } = await (cliente.from('chamados') as any).insert({
+        const linha: Record<string, unknown> = {
           cidadao_id: usuario?.userId ?? null,
           id: novoChamado.id,
           protocolo: novoChamado.protocolo,
@@ -227,13 +255,21 @@ export async function POST(req: NextRequest) {
           categoria_servico: novoChamado.categoria_servico,
           descricao: novoChamado.descricao,
           endereco: novoChamado.endereco,
+          bairro: novoChamado.bairro,
           foto_url: novoChamado.foto_url,
           latitude: temLocalizacao ? lat : null,
           longitude: temLocalizacao ? lng : null,
           status: novoChamado.status,
           created_at: novoChamado.created_at,
           updated_at: novoChamado.updated_at,
-        });
+        };
+        let { error: dbError } = await (cliente.from('chamados') as any).insert(linha);
+        // Banco ainda sem a coluna bairro: grava o pedido sem ela (o cidadão não fica sem atendimento)
+        if (faltaColunaBairro(dbError)) {
+          console.warn('[API Chamados] Banco sem a coluna bairro: aplique a migration 20261208000002.');
+          delete linha.bairro;
+          ({ error: dbError } = await (cliente.from('chamados') as any).insert(linha));
+        }
 
         // Pedido não gravado: a foto enviada não fica órfã no Storage
         if (dbError) await apagarFotoEnviada();
@@ -340,10 +376,13 @@ export async function GET(req: NextRequest) {
     if ('response' in auth) return auth.response;
 
     if (auth.client) {
-      const consulta = (auth.client.from('chamados') as any).select(COLUNAS_PAINEL);
-      const { data, error } = await (arquivados ? consulta.not('arquivado_em', 'is', null) : consulta.is('arquivado_em', null))
-        .order('created_at', { ascending: false })
-        .limit(limit);
+      const cliente = auth.client;
+      const { data, error } = await comOuSemBairro((colunas) => {
+        const consulta = (cliente.from('chamados') as any).select(colunas);
+        return (arquivados ? consulta.not('arquivado_em', 'is', null) : consulta.is('arquivado_em', null))
+          .order('created_at', { ascending: false })
+          .limit(limit);
+      });
 
       if (error) {
         console.error('[API Chamados] Erro ao listar chamados:', error);
@@ -458,10 +497,13 @@ export async function PATCH(req: NextRequest) {
 
     // Atualização no Supabase, com a sessão do servidor (as regras de RLS valem aqui)
     if (auth.client) {
-      let query = (auth.client.from('chamados') as any).update(alteracoes);
-      query = id ? query.eq('id', id) : query.eq('protocolo', protocolo);
-
-      const { data, error } = await query.select(COLUNAS_PAINEL).maybeSingle();
+      // Se o banco recusar a coluna bairro, a atualização inteira é desfeita
+      // (é uma só transação), então repetir sem ela é seguro.
+      const cliente = auth.client;
+      const { data, error } = await comOuSemBairro((colunas) => {
+        const query = (cliente.from('chamados') as any).update(alteracoes);
+        return (id ? query.eq('id', id) : query.eq('protocolo', protocolo)).select(colunas).maybeSingle();
+      });
 
       if (error) {
         // Regras do fluxo recusadas pelo gatilho (RAISE EXCEPTION → P0001):

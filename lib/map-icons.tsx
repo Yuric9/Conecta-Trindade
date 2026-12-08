@@ -14,6 +14,7 @@ import {
   Droplet,
   TreePine,
   Scissors,
+  Brush,
   CircleAlert,
   Landmark,
   Building2,
@@ -37,6 +38,7 @@ const ICONES_CATEGORIA: Record<string, LucideIcon> = {
   VAZAMENTO: Droplet,
   PODA: TreePine,
   ROCAGEM: Scissors,
+  VARRICAO: Brush,
   OUTROS: CircleAlert,
 };
 

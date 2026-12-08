@@ -1,0 +1,86 @@
+/**
+ * Regiões de Zeladoria Urbana e bairros.
+ *
+ * PLC nº 3/2026, art. 24, § 1º: uma Secretaria Executiva de Zeladoria
+ * Urbana para cada Região (1 a 4). Os bairros de cada região saem por
+ * decreto, por isso um bairro pode ficar sem região (regiaoId = null).
+ */
+import { CRONOGRAMA_OFICIAL_TRINDADE } from '@/lib/rsu-schedule';
+
+export type RegiaoId = 1 | 2 | 3 | 4;
+export const REGIAO_IDS: RegiaoId[] = [1, 2, 3, 4];
+
+export interface Regiao {
+  id: RegiaoId;
+  nome: string;
+  secretarioNome: string | null;
+  telefone: string | null;
+}
+
+export interface Bairro {
+  id: string;
+  nome: string;
+  regiaoId: RegiaoId | null;
+  ativo: boolean;
+}
+
+/** Cor de cada região nas telas */
+export const COR_REGIAO: Record<RegiaoId, { fundo: string; texto: string; borda: string }> = {
+  1: { fundo: 'bg-sky-50', texto: 'text-sky-800', borda: 'border-sky-200' },
+  2: { fundo: 'bg-amber-50', texto: 'text-amber-800', borda: 'border-amber-200' },
+  3: { fundo: 'bg-violet-50', texto: 'text-violet-800', borda: 'border-violet-200' },
+  4: { fundo: 'bg-rose-50', texto: 'text-rose-800', borda: 'border-rose-200' },
+};
+
+export const REGIOES_PADRAO: Regiao[] = REGIAO_IDS.map((id) => ({
+  id,
+  nome: `Região ${id}`,
+  secretarioNome: null,
+  telefone: null,
+}));
+
+export const ehRegiaoId = (v: unknown): v is RegiaoId => REGIAO_IDS.includes(v as RegiaoId);
+
+/**
+ * Mesma regra da coluna `bairros.nome_normalizado` do banco:
+ * minúsculo, sem acento e com espaços simples.
+ */
+export function normalizarBairro(nome: string): string {
+  return nome
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+const ROMANOS = /^(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/; // "i", "v" e "x" ficam de fora: podem ser palavras
+
+/** "VILA SÃO COTTOLENGO" → "Vila São Cottolengo" */
+export function nomeBairroLegivel(nome: string): string {
+  return nome
+    .replace(/\(.*?\)/g, ' ') // tira observações entre parênteses
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+    .split(' ')
+    .map((p, i) => {
+      if (ROMANOS.test(p)) return p.toUpperCase(); // "ii" → "II"
+      if (i > 0 && MINUSCULAS.has(p)) return p;
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    })
+    .join(' ');
+}
+
+/** Bairros do cronograma de coleta de lixo, sem repetição, para importar como ponto de partida */
+export function bairrosDoCronograma(): string[] {
+  const vistos = new Map<string, string>();
+  for (const item of CRONOGRAMA_OFICIAL_TRINDADE) {
+    const nome = nomeBairroLegivel(item.bairro);
+    if (nome.length < 2) continue;
+    const chave = normalizarBairro(nome);
+    if (!vistos.has(chave)) vistos.set(chave, nome);
+  }
+  return Array.from(vistos.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}

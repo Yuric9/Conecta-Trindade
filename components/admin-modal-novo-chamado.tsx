@@ -26,6 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useRegioes } from '@/lib/use-regioes';
+import { normalizarBairro } from '@/lib/regioes';
 import { PlusCircle, MapPin, User, FileText } from 'lucide-react';
 
 interface AdminModalNovoChamadoProps {
@@ -44,6 +46,8 @@ export default function AdminModalNovoChamado({
   const [prioridade, setPrioridade] = useState<'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE'>('MEDIA');
   const [status, setStatus] = useState<ChamadoStatus>('ABERTO');
   const [enderecoTexto, setEnderecoTexto] = useState('');
+  const [bairro, setBairro] = useState('');
+  const { bairros } = useRegioes();
   const [descricao, setDescricao] = useState('');
   const [cidadaoNome, setCidadaoNome] = useState('');
   const [cidadaoTelefone, setCidadaoTelefone] = useState('');
@@ -62,6 +66,9 @@ export default function AdminModalNovoChamado({
       prioridade,
       status,
       endereco_texto: enderecoTexto.trim(),
+      bairro: bairro.trim()
+        ? bairros.find((b) => normalizarBairro(b.nome) === normalizarBairro(bairro))?.nome ?? bairro.trim()
+        : null,
       descricao: descricao.trim(),
       cidadao_nome: cidadaoNome.trim() || 'Atendimento Presencial / Telefone',
       cidadao_telefone: cidadaoTelefone.trim() || undefined,
@@ -76,6 +83,7 @@ export default function AdminModalNovoChamado({
     // Reset form
     setDescricao('');
     setEnderecoTexto('');
+    setBairro('');
     setCidadaoNome('');
     setCidadaoTelefone('');
     setObservacoesInternas('');
@@ -193,6 +201,25 @@ export default function AdminModalNovoChamado({
               onChange={(e) => setEnderecoTexto(e.target.value)}
               className="h-9 text-xs mt-1 bg-white"
             />
+          </div>
+
+          <div>
+            <Label className="text-xs font-semibold text-gray-700">Bairro (opcional)</Label>
+            <Input
+              type="text"
+              list="novo-chamado-bairros"
+              maxLength={120}
+              autoComplete="off"
+              placeholder="Ex: Setor Central"
+              value={bairro}
+              onChange={(e) => setBairro(e.target.value)}
+              className="h-9 text-xs mt-1 bg-white"
+            />
+            <datalist id="novo-chamado-bairros">
+              {bairros.filter((b) => b.ativo).map((b) => (
+                <option key={b.id} value={b.nome} />
+              ))}
+            </datalist>
           </div>
 
           {/* Descrição */}

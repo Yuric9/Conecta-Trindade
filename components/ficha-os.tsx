@@ -15,6 +15,8 @@ import QRCode from 'qrcode';
 import { getCategoriaInfo, normalizeCategoria, formatData } from '@/lib/types';
 import { STATUS_OS_INFO } from '@/lib/os-status';
 import { linkMapaOS, textoPrazoOS, type MinhaOS } from '@/lib/coordenador-os';
+import { useRegioes } from '@/lib/use-regioes';
+import { COR_REGIAO } from '@/lib/regioes';
 
 const PRIORIDADES: Record<string, string> = { BAIXA: 'Baixa', MEDIA: 'Média', ALTA: 'Alta', URGENTE: 'Urgente' };
 
@@ -63,6 +65,34 @@ function Campo({ rotulo, children, className = '' }: { rotulo: string; children:
       <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{rotulo}</p>
       <div className="text-[13px] text-gray-900">{children}</div>
     </div>
+  );
+}
+
+/** Bairro e região sugerida (só informação). Aceita O.S. com `bairro`/`bairro_id` opcionais. */
+export function InfoRegiaoOS({ os, className = '' }: { os: { bairro?: string | null; bairro_id?: string | null }; className?: string }) {
+  const { regiaoSugerida, carregando } = useRegioes();
+  if (carregando) return null;
+  const { bairroNome, regiao, situacao } = regiaoSugerida(os);
+  const base = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold';
+  return (
+    <span className={`mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-gray-600 ${className}`}>
+      {situacao === 'sem_bairro' ? (
+        <span className="text-gray-400">Bairro não informado</span>
+      ) : (
+        <span>Bairro: {bairroNome}</span>
+      )}
+      {situacao === 'sugerida' && regiao && (
+        <span className={`${base} ${COR_REGIAO[regiao.id].fundo} ${COR_REGIAO[regiao.id].texto} ${COR_REGIAO[regiao.id].borda}`}>
+          Região sugerida: {regiao.nome}
+        </span>
+      )}
+      {situacao === 'sem_regiao' && (
+        <span className={`${base} border-amber-200 bg-amber-50 text-amber-800`}>Bairro sem região definida</span>
+      )}
+      {situacao === 'bairro_nao_cadastrado' && (
+        <span className={`${base} border-amber-200 bg-amber-50 text-amber-800`}>Bairro não cadastrado</span>
+      )}
+    </span>
   );
 }
 

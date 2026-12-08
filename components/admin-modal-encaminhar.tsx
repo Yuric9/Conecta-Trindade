@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InfoRegiaoOS } from '@/components/ficha-os';
 import { Send, MessageCircle, CheckCircle2, AlertTriangle, MapPin, HardHat, Loader2 } from 'lucide-react';
 
 export interface DadosEncaminhamento {
@@ -152,6 +153,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
             <MapPin className="w-3.5 h-3.5 text-[#006653] shrink-0 mt-px" />
             {chamado.endereco_texto || 'Sem endereço'}
           </p>
+          {paraSecretaria && <InfoRegiaoOS os={chamado} />}
         </div>
 
         {enviado && paraSecretaria ? (
