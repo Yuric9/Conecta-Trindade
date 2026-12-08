@@ -90,5 +90,50 @@ export function bairrosDoCronograma(): string[] {
     const chave = normalizarBairro(nome);
     if (!vistos.has(chave)) vistos.set(chave, nome);
   }
+  for (const nome of Object.values(SETORES_FORA_DO_CRONOGRAMA)) {
+    const chave = normalizarBairro(nome);
+    if (!vistos.has(chave)) vistos.set(chave, nome);
+  }
   return Array.from(vistos.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+/** Setores que não aparecem no cronograma de coleta, mas já têm região conhecida. */
+const SETORES_FORA_DO_CRONOGRAMA = { donaIris: 'Conjunto Dona Iris' };
+
+/**
+ * Região de cada setor, tirada dos desenhos das 4 regiões no mapa.
+ * Regra: o setor nunca é dividido; o setor inteiro pertence a uma região.
+ * Aqui só os setores que estão claramente dentro de um desenho. Os
+ * demais o admin define na aba Regiões.
+ */
+const SETORES_POR_REGIAO: Record<RegiaoId, string[]> = {
+  1: [
+    'Setor Central', 'Bairro Santuario', 'Setor Sul', 'Setor Sul - Parte Batalhão',
+    'Setor Ana Rosa', 'Ana Rosa', 'Vila dos Sonhos', 'Jardim Imperial II',
+  ],
+  2: ['Setor Monte Sinai', 'Samarah', 'Setor Chacara Santa Luzia', 'Chacara Santa Luzia'],
+  3: [
+    'Setor Pontakayana', 'Setor Cristina', 'Setor Cristina II', 'Setor Cristina II Expansão',
+    'Jardim Marista', 'Setor Morada do Bosque', 'Setor Barcelos', 'Residencial Araguaia',
+    'Setor California', 'Residencial Solar Embauba', 'Jardim Scala', 'Loteamento Scala',
+    'Residencial Maria Monteiro', 'Maria Monteiro',
+  ],
+  4: ['Setor Palmares', SETORES_FORA_DO_CRONOGRAMA.donaIris, 'Maysa', 'Setor Maysa - Av. Elisabeth M.'],
+};
+
+const REGIAO_POR_SETOR = new Map<string, RegiaoId>(
+  REGIAO_IDS.flatMap((id) => SETORES_POR_REGIAO[id].map((nome) => [normalizarBairro(nome), id] as const))
+);
+
+/** Região conhecida do setor pelo mapa, ou null quando o admin ainda precisa definir. */
+export function regiaoPadraoDoSetor(nome: string): RegiaoId | null {
+  return REGIAO_POR_SETOR.get(normalizarBairro(nome)) ?? null;
+}
+
+/** Nomes (normalizados) dos setores de cada região, para preencher no banco. */
+export function setoresNormalizadosPorRegiao(): Array<{ regiaoId: RegiaoId; nomes: string[] }> {
+  return REGIAO_IDS.map((regiaoId) => ({
+    regiaoId,
+    nomes: SETORES_POR_REGIAO[regiaoId].map(normalizarBairro),
+  }));
 }

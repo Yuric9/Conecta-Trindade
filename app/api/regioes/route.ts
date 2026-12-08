@@ -7,6 +7,8 @@ import {
   bairrosDoCronograma,
   ehRegiaoId,
   normalizarBairro,
+  regiaoPadraoDoSetor,
+  setoresNormalizadosPorRegiao,
   type Bairro,
   type Regiao,
 } from '@/lib/regioes';
@@ -200,7 +202,10 @@ export async function POST(req: NextRequest) {
     if (!auth.client) {
       const existentes = new Set(memBairros.map((b) => normalizarBairro(b.nome)));
       const novos = nomes.filter((n) => !existentes.has(normalizarBairro(n)));
-      memBairros = [...memBairros, ...novos.map((nome) => ({ id: randomUUID(), nome, regiaoId: null, ativo: true }))];
+      memBairros = [
+        ...memBairros.map((b) => (b.regiaoId ? b : { ...b, regiaoId: regiaoPadraoDoSetor(b.nome) })),
+        ...novos.map((nome) => ({ id: randomUUID(), nome, regiaoId: regiaoPadraoDoSetor(nome), ativo: true })),
+      ];
       return NextResponse.json({ success: true, importados: novos.length });
     }
 
@@ -214,12 +219,24 @@ export async function POST(req: NextRequest) {
     if (novos.length > 0) {
       // Se outro admin cadastrou o mesmo bairro no meio do caminho, ele é ignorado em vez de falhar tudo
       const { error } = await (auth.client.from('bairros') as any).upsert(
-        novos.map((nome) => ({ nome })),
+        novos.map((nome) => ({ nome, regiao_id: regiaoPadraoDoSetor(nome) })),
         { onConflict: 'nome_normalizado', ignoreDuplicates: true }
       );
       if (error) {
         console.error('[API Regiões] erro ao importar:', error);
         return erro(500, 'Não foi possível importar os bairros.');
+      }
+    }
+    // Setores já cadastrados e ainda sem região recebem a região do mapa.
+    // Quem já tem região (escolhida pelo admin) não muda.
+    for (const { regiaoId, nomes } of setoresNormalizadosPorRegiao()) {
+      const { error } = await (auth.client.from('bairros') as any)
+        .update({ regiao_id: regiaoId })
+        .is('regiao_id', null)
+        .in('nome_normalizado', nomes);
+      if (error) {
+        console.error('[API Regiões] erro ao definir região padrão:', error);
+        return erro(500, 'Os bairros foram importados, mas não foi possível definir as regiões.');
       }
     }
     return NextResponse.json({ success: true, importados: novos.length });
