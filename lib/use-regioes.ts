@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { carregarRegioes } from '@/lib/regioes-api';
-import { normalizarBairro, type Bairro, type Regiao } from '@/lib/regioes';
+import { normalizarBairro, pontoNoContorno, type Bairro, type Regiao } from '@/lib/regioes';
 
 type Dados = { regioes: Regiao[]; bairros: Bairro[] };
 
@@ -51,13 +51,24 @@ export function useRegioes() {
   const { regioes, bairros } = dados;
 
   const regiaoSugerida = useCallback(
-    (chamado: { bairro?: string | null; bairro_id?: string | null }): RegiaoSugerida => {
+    (chamado: {
+      bairro?: string | null;
+      bairro_id?: string | null;
+      latitude?: number | null;
+      longitude?: number | null;
+    }): RegiaoSugerida => {
       const texto = chamado.bairro?.trim() || null;
       let achado: Bairro | undefined;
       if (chamado.bairro_id) achado = bairros.find((b) => b.id === chamado.bairro_id);
       if (!achado && texto) {
         const chave = normalizarBairro(texto);
         achado = bairros.find((b) => normalizarBairro(b.nome) === chave);
+      }
+      // Bairro da divisa é dividido: o ponto no mapa decide a região (mesma regra do banco)
+      const { latitude: lat, longitude: lng } = chamado;
+      if (lat != null && lng != null) {
+        const pelaArea = regioes.find((r) => r.contorno && pontoNoContorno(lat, lng, r.contorno));
+        if (pelaArea) return { bairroNome: achado?.nome ?? texto, regiao: pelaArea, situacao: 'sugerida' };
       }
       if (achado) {
         const regiao = achado.regiaoId ? regioes.find((r) => r.id === achado!.regiaoId) ?? null : null;
