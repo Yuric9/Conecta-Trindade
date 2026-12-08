@@ -137,6 +137,7 @@ import { getPortalConfig, savePortalConfig } from '@/lib/config-portal';
 import { authHeaders } from '@/lib/auth-headers';
 import { AdminMobileNav, type AbaAdmin } from '@/components/admin-mobile-nav';
 import AdminCoordenadoresTab from '@/components/admin-coordenadores-tab';
+import AdminPendenciasCadastro from '@/components/admin-pendencias-cadastro';
 import AdminFilaTrabalho from '@/components/admin-fila-trabalho';
 import AdminRelatoriosTab from '@/components/admin-relatorios-tab';
 import AdminModalEncaminhar, { type DadosEncaminhamento } from '@/components/admin-modal-encaminhar';
@@ -1437,6 +1438,7 @@ export default function AdminPage() {
         {/* Dashboard Operational Widgets */}
         {adminTab === 'dashboard' && (
           <>
+            {isAdmin && <AdminPendenciasCadastro onIr={selecionarAba} />}
             <div className="grid lg:grid-cols-[1.35fr_1fr] gap-4 mb-6">
               <Card className="border-gray-200 shadow-sm">
                 <CardContent className="p-5">
