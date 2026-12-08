@@ -317,7 +317,7 @@ export default function AdminPainelRegioes({ papel, regiaoId }: Props) {
               <div className="rounded-xl border border-gray-200 bg-white p-4">
                 <p className="text-2xl font-bold text-gray-900">{num(semRegiao?.legado_abertas)}</p>
                 <p className="text-sm font-semibold text-gray-800">O.S. antigas sem região</p>
-                <p className="text-[11px] text-gray-600">Abertas e atendidas pela Secretaria sem região (cadastro anterior).</p>
+                <p className="text-[11px] text-gray-600">Abertas e atendidas sem região (cadastro anterior).</p>
               </div>
             </div>
           )}

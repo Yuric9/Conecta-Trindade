@@ -71,7 +71,7 @@ const ROLES_INFO: Record<
     label: 'Secretário / Gestor',
     badge: 'bg-blue-100 text-blue-800 border-blue-300',
     icon: Briefcase,
-    desc: 'Secretaria de Infraestrutura: escolhe o coordenador, confirma e cobra.',
+    desc: 'Secretaria Executiva regional: escolhe o coordenador, confirma e cobra.',
   },
   fiscal: {
     label: 'Fiscal de Campo',
@@ -83,7 +83,7 @@ const ROLES_INFO: Record<
     label: 'Atendente',
     badge: 'bg-purple-100 text-purple-800 border-purple-300',
     icon: UserPlus,
-    desc: 'Sem secretaria: central do site (analisa e envia à Secretaria). Com Infraestrutura: atendente da pasta.',
+    desc: 'Sem região: central do site (analisa e envia à regional). Com região: atendente da regional.',
   },
   coordenador: {
     label: 'Coordenador de Serviço',
@@ -701,7 +701,7 @@ export default function AdminUsersTab({
                     <SelectItem value="NONE">
                       {formRole === 'atendente' || formRole === 'fiscal' ? 'Central de atendimento (site)' : 'Nenhuma'}
                     </SelectItem>
-                    <SelectItem value="TODAS">Todas as Secretarias (Admin)</SelectItem>
+                    <SelectItem value="TODAS">Todas as regiões (Admin)</SelectItem>
                     {(Object.entries(SECRETARIAS_ATIVAS) as [ChamadoSecretaria, string][]).map(([key, label]) => (
                       <SelectItem key={key} value={key}>
                         {label}

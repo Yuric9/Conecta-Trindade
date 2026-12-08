@@ -91,7 +91,7 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
   // Quem cobra o coordenador é a Secretaria (secretário ou atendente da pasta).
   // A central só acompanha os números.
   const podeCobrar = papel === 'secretaria' || papel === 'admin';
-  // "Bruna (Secretaria de Infraestrutura)" ou, sem nome, "a Secretaria de Infraestrutura"
+  // "Bruna (Zeladoria regional)" ou, sem nome, "a Zeladoria regional"
   const primeiroNome = (nomeUsuario || '').trim().split(' ')[0];
   const quemCobra = primeiroNome ? `${primeiroNome} (${NOME_PAPEL.secretaria})` : `a ${NOME_PAPEL.secretaria}`;
 
@@ -121,7 +121,7 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
           </p>
           {!podeCobrar && (
             <p className="text-xs text-gray-500 mt-0.5">
-              Só acompanhamento: quem cobra o coordenador é a Secretaria de Infraestrutura.
+              Só acompanhamento: quem cobra o coordenador é a Secretaria Executiva da região.
             </p>
           )}
         </div>

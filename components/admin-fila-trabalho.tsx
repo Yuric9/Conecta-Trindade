@@ -65,7 +65,7 @@ function montarFilas(papel: PapelOS | null, chamados: Chamado[]): Fila[] {
       {
         id: 'novas',
         titulo: 'Novas',
-        ajuda: 'Pedidos dos cidadãos. Confira e envie à Secretaria de Infraestrutura ou cancele com o motivo.',
+        ajuda: 'Pedidos dos cidadãos. Confira e envie à regional ou cancele com o motivo.',
         vazio: 'Nenhum pedido novo.',
         itens: chamados.filter((c) => status(c) === 'Pendente').sort(porEspera(novasDesde)),
         desde: novasDesde,
@@ -81,9 +81,9 @@ function montarFilas(papel: PapelOS | null, chamados: Chamado[]): Fila[] {
       },
       {
         id: 'na_secretaria',
-        titulo: 'Com a Secretaria',
+        titulo: 'Com a regional',
         ajuda: 'Para acompanhar e atender o cidadão que liga cobrando. As cobradas e atrasadas aparecem primeiro.',
-        vazio: 'Nenhuma O.S. com a Secretaria.',
+        vazio: 'Nenhuma O.S. com a regional.',
         itens: naSecretaria.sort(
           (a, b) => (b.cobrancas || 0) - (a.cobrancas || 0) || porPrazo(a, b)
         ),
@@ -101,7 +101,7 @@ function montarFilas(papel: PapelOS | null, chamados: Chamado[]): Fila[] {
     {
       id: 'chegaram',
       titulo: 'Chegaram',
-      ajuda: 'Enviadas pela central. Escolha o coordenador do serviço (ou devolva à central se não for da Infraestrutura).',
+      ajuda: 'Enviadas pela central. Escolha o coordenador do serviço (ou devolva à central se não for da sua região).',
       vazio: 'Nenhuma O.S. esperando coordenador.',
       itens: chamados.filter((c) => status(c) === 'Na Secretaria').sort(porEspera(chegaramDesde)),
       desde: chegaramDesde,

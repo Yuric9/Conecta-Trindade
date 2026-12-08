@@ -194,7 +194,7 @@ export const CATEGORIAS: CategoriaItem[] = [
 // Em Trindade todos os serviços do portal são da Infraestrutura; as outras
 // secretarias ficam disponíveis caso algum serviço mude de responsável.
 export const SECRETARIAS: Record<ChamadoSecretaria, string> = {
-  INFRAESTRUTURA: 'Secretaria de Infraestrutura',
+  INFRAESTRUTURA: 'Secretaria Executiva de Zeladoria Urbana (regional)',
   OBRAS: 'Secretaria de Obras e Serviços Urbanos',
   SERVICOS_PUBLICOS: 'Secretaria de Serviços Públicos',
   MEIO_AMBIENTE: 'Secretaria de Meio Ambiente',

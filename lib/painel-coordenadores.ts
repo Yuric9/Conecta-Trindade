@@ -190,7 +190,7 @@ export function mensagemCobranca(linha: LinhaCoordenador, quemCobra: string): st
     '',
     'Por favor, dê andamento e atualize no sistema (Iniciar / Executei) ou devolva com o motivo se não for possível.',
     typeof window !== 'undefined' ? `📲 ${window.location.origin}/coordenador` : null,
-    '_Prefeitura de Trindade – Secretaria de Infraestrutura_',
+    '_Prefeitura de Trindade – Zeladoria Urbana_',
   ];
   return linhas.filter((l) => l !== null).join('\n');
 }

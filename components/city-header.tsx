@@ -25,7 +25,7 @@ export function CityHeader() {
       : papel === 'central'
         ? 'Painel da Central'
         : papel === 'secretaria'
-          ? 'Painel da Secretaria'
+          ? 'Painel da Regional'
           : null;
 
   const navItems = [

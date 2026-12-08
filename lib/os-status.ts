@@ -50,7 +50,7 @@ export const STATUS_OS_INFO: Record<StatusOS, StatusOSInfo> = {
     badge: 'bg-amber-50 text-amber-900 border-amber-300',
   },
   'Na Secretaria': {
-    label: 'Na Secretaria',
+    label: 'Na Regional',
     cor: '#4f46e5',
     dot: 'bg-indigo-600',
     badge: 'bg-indigo-50 text-indigo-900 border-indigo-300',
@@ -200,7 +200,7 @@ export function escopoOS(perfil: PerfilPapel | null | undefined): EscopoOS {
 export const NOME_PAPEL: Record<PapelOS, string> = {
   admin: 'Administração',
   central: 'Central de atendimento',
-  secretaria: 'Secretaria de Infraestrutura',
+  secretaria: 'Zeladoria Urbana regional',
   coordenador: 'Coordenador',
 };
 

@@ -42,7 +42,7 @@ function Cabecalho({ titulo, direita }: { titulo: string; direita: ReactNode }) 
       <img src="/images/brasao-trindade.png" alt="" className="h-14 w-auto" />
       <div className="flex-1 leading-tight">
         <p className="text-[13px] font-bold uppercase tracking-wide">Prefeitura Municipal de Trindade</p>
-        <p className="text-[12px]">Secretaria Municipal de Infraestrutura</p>
+        <p className="text-[12px]">Secretaria Executiva de Zeladoria Urbana</p>
         <p className="mt-0.5 text-[15px] font-bold text-[#006653]">{titulo}</p>
       </div>
       <div className="text-right leading-tight">{direita}</div>
@@ -175,7 +175,7 @@ export function FolhaOS({ os, qr }: { os: MinhaOS; qr: string | null }) {
 
       {os.observacao_encaminhamento && (
         <section className="mt-2 rounded border border-amber-300 bg-amber-50 p-2">
-          <Campo rotulo="Orientação da Secretaria">
+          <Campo rotulo="Orientação da Regional">
             <p className="whitespace-pre-line">{os.observacao_encaminhamento}</p>
           </Campo>
         </section>
@@ -231,7 +231,7 @@ export function FolhaOS({ os, qr }: { os: MinhaOS; qr: string | null }) {
         </div>
         <div className="mt-8 grid grid-cols-2 gap-6 text-center text-[11px]">
           <p className="border-t border-gray-500 pt-1">Assinatura do coordenador</p>
-          <p className="border-t border-gray-500 pt-1">Visto da Secretaria</p>
+          <p className="border-t border-gray-500 pt-1">Visto da Regional</p>
         </div>
       </section>
 
@@ -296,7 +296,7 @@ export function FolhaListaOS({
                     {os.telefone_cidadao ? ` · ${os.telefone_cidadao}` : ''}
                   </span>
                   {os.observacao_encaminhamento && (
-                    <span className="block italic">Secretaria: {os.observacao_encaminhamento}</span>
+                    <span className="block italic">Regional: {os.observacao_encaminhamento}</span>
                   )}
                 </td>
                 <td className="py-1.5 pr-2 whitespace-nowrap">{os.sla_limite ? formatData(os.sla_limite).slice(0, 10) : '-'}</td>
