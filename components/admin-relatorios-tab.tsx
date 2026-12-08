@@ -8,6 +8,8 @@ import {
   carregarDadosRelatorio,
   calcularRelatorio,
   formatarDias,
+  periodoAnterior,
+  variacao,
   type IdPeriodo,
   type Periodo,
   type LinhaRelatorio,
@@ -33,6 +35,7 @@ export default function AdminRelatoriosTab({ nomeCoordenador, chamadosDemo }: Pr
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
   const [linhas, setLinhas] = useState<LinhaRelatorio[]>([]);
+  const [linhasAntes, setLinhasAntes] = useState<LinhaRelatorio[] | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [imprimindo, setImprimindo] = useState(0);
@@ -41,25 +44,36 @@ export default function AdminRelatoriosTab({ nomeCoordenador, chamadosDemo }: Pr
     () => (idPeriodo === 'personalizado' ? periodoPersonalizado(de, ate) : periodoPadrao(idPeriodo)),
     [idPeriodo, de, ate]
   );
+  const anterior: Periodo | null = useMemo(() => (periodo ? periodoAnterior(idPeriodo, periodo) : null), [idPeriodo, periodo]);
 
   const carregar = useCallback(async () => {
     if (!periodo) return;
     setCarregando(true);
     setErro(null);
     try {
-      setLinhas(await carregarDadosRelatorio(periodo, chamadosDemo));
+      const [atual, antes] = await Promise.all([
+        carregarDadosRelatorio(periodo, chamadosDemo),
+        // A comparação é um extra: se falhar, o relatório sai sem ela
+        anterior ? carregarDadosRelatorio(anterior, chamadosDemo).catch(() => null) : Promise.resolve(null),
+      ]);
+      setLinhas(atual);
+      setLinhasAntes(antes);
     } catch (e: any) {
       setErro(e?.message || 'Não foi possível carregar o relatório.');
     } finally {
       setCarregando(false);
     }
-  }, [periodo, chamadosDemo]);
+  }, [periodo, anterior, chamadosDemo]);
 
   useEffect(() => {
     carregar();
   }, [carregar]);
 
   const relatorio = useMemo(() => calcularRelatorio(linhas, nomeCoordenador), [linhas, nomeCoordenador]);
+  const comparacao: Comparacao | null = useMemo(
+    () => (linhasAntes && anterior ? { relatorio: calcularRelatorio(linhasAntes, nomeCoordenador), periodo: anterior } : null),
+    [linhasAntes, anterior, nomeCoordenador]
+  );
 
   return (
     <div className="space-y-5">
@@ -138,40 +152,79 @@ export default function AdminRelatoriosTab({ nomeCoordenador, chamadosDemo }: Pr
           Nenhum pedido aberto neste período.
         </p>
       ) : (
-        <ConteudoRelatorio relatorio={relatorio} />
+        <ConteudoRelatorio relatorio={relatorio} comparacao={comparacao} />
       )}
 
       {imprimindo > 0 && periodo && (
         <AreaImpressao key={imprimindo} onFim={() => setImprimindo(0)}>
-          <FolhaRelatorio relatorio={relatorio} periodo={periodo} />
+          <FolhaRelatorio relatorio={relatorio} periodo={periodo} comparacao={comparacao} />
         </AreaImpressao>
       )}
     </div>
   );
 }
 
+interface Comparacao {
+  relatorio: Relatorio;
+  periodo: Periodo;
+}
+
+/** "+12% em relação a 01/11/2026 a 09/11/2026 (25)" */
+function textoVariacao(agora: number, antes: number): string {
+  const v = variacao(agora, antes);
+  if (v === null) return antes === 0 && agora > 0 ? 'antes: nenhum' : 'igual ao período anterior';
+  if (v === 0) return `igual ao período anterior (${antes})`;
+  return `${v > 0 ? '+' : ''}${v}% vs período anterior (${antes})`;
+}
+
 /** Frase-resumo para quem vai ler o relatório (ex.: o prefeito) */
-function frasePrincipal({ resumo: r }: Relatorio): string {
+function frasePrincipal({ resumo: r }: Relatorio, comparacao: Comparacao | null): string {
   const partes = [
     `A Prefeitura recebeu ${r.recebidos} ${r.recebidos === 1 ? 'pedido' : 'pedidos'}`,
     `${r.concluidos} ${r.concluidos === 1 ? 'foi concluído' : 'foram concluídos'} (${pct(r.concluidos, r.recebidos)}%)`,
   ];
   if (r.noPrazoPct !== null) partes.push(`${r.noPrazoPct}% dentro do prazo`);
   if (r.tempoMedioDias !== null) partes.push(`tempo médio de atendimento de ${formatarDias(r.tempoMedioDias)}`);
-  return partes.join(', ') + '.';
+  let frase = partes.join(', ') + '.';
+  if (comparacao) {
+    const antes = comparacao.relatorio.resumo.recebidos;
+    const v = variacao(r.recebidos, antes);
+    if (v !== null && v !== 0) {
+      frase += ` Em relação a ${comparacao.periodo.rotulo}, os pedidos ${v > 0 ? 'subiram' : 'caíram'} ${Math.abs(v)}% (eram ${antes}).`;
+    } else if (v === 0) {
+      frase += ` Mesmo número de pedidos de ${comparacao.periodo.rotulo}.`;
+    }
+  }
+  return frase;
 }
 
-function ConteudoRelatorio({ relatorio, impressao = false }: { relatorio: Relatorio; impressao?: boolean }) {
+function ConteudoRelatorio({
+  relatorio,
+  comparacao = null,
+  impressao = false,
+}: {
+  relatorio: Relatorio;
+  comparacao?: Comparacao | null;
+  impressao?: boolean;
+}) {
   const r = relatorio.resumo;
+  const antes = comparacao?.relatorio.resumo;
+  const bairroAntes = new Map((comparacao?.relatorio.porBairro ?? []).map((g) => [g.chave, g.recebidos]));
+  const recebidosAntes = (chave: string) => (comparacao ? bairroAntes.get(chave) ?? 0 : undefined);
+  const topBairros = relatorio.porBairro.slice(0, 10);
   return (
     <div className={impressao ? 'space-y-4' : 'space-y-5'}>
       <p className={`rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-950 ${impressao ? 'text-[12px]' : 'text-sm'}`}>
-        {frasePrincipal(relatorio)}
+        {frasePrincipal(relatorio, comparacao)}
       </p>
 
       <div className={`grid gap-2 ${impressao ? 'grid-cols-3' : 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6'}`}>
-        <Numero rotulo="Pedidos recebidos" valor={r.recebidos} />
-        <Numero rotulo="Concluídos" valor={r.concluidos} detalhe={`${pct(r.concluidos, r.recebidos)}% dos recebidos`} />
+        <Numero rotulo="Pedidos recebidos" valor={r.recebidos} detalhe={antes ? textoVariacao(r.recebidos, antes.recebidos) : undefined} />
+        <Numero
+          rotulo="Concluídos"
+          valor={r.concluidos}
+          detalhe={`${pct(r.concluidos, r.recebidos)}% dos recebidos${antes && antes.recebidos > 0 ? ` · antes ${pct(antes.concluidos, antes.recebidos)}%` : ''}`}
+        />
         <Numero
           rotulo="Em aberto"
           valor={r.emAberto}
@@ -193,6 +246,22 @@ function ConteudoRelatorio({ relatorio, impressao = false }: { relatorio: Relato
             grupos={relatorio.porMes}
             texto={(g) => `${g.recebidos} recebidos · ${g.concluidos} concluídos`}
           />
+        </Secao>
+
+        <Secao titulo="Bairros que mais pedem" ajuda="Os 10 bairros com mais pedidos no período, comparados com o período anterior">
+          {topBairros.length === 0 ? (
+            <p className="text-sm text-gray-500">Nenhum pedido com bairro informado no período.</p>
+          ) : (
+            <Barras
+              grupos={topBairros}
+              texto={(g) => {
+                const a = recebidosAntes(g.chave);
+                const base = `${g.recebidos} pedidos · ${g.emAberto} em aberto`;
+                if (a === undefined) return base;
+                return `${base} · antes: ${a}`;
+              }}
+            />
+          )}
         </Secao>
 
         <Secao titulo="Ruas com mais pedidos" ajuda="Lugares com 2 pedidos ou mais: podem ser problemas que se repetem">
@@ -310,7 +379,7 @@ function Tabela({ colunas, linhas }: { colunas: string[]; linhas: string[][] }) 
 }
 
 /** Versão para imprimir / salvar em PDF */
-function FolhaRelatorio({ relatorio, periodo }: { relatorio: Relatorio; periodo: Periodo }) {
+function FolhaRelatorio({ relatorio, periodo, comparacao }: { relatorio: Relatorio; periodo: Periodo; comparacao: Comparacao | null }) {
   return (
     <div className="ct-folha bg-white text-gray-900">
       <header className="flex items-center gap-3 border-b-2 border-[#006653] pb-2 mb-3">
@@ -327,7 +396,7 @@ function FolhaRelatorio({ relatorio, periodo }: { relatorio: Relatorio; periodo:
           <p className="text-gray-500 mt-1">Emitido em {new Date().toLocaleDateString('pt-BR')}</p>
         </div>
       </header>
-      <ConteudoRelatorio relatorio={relatorio} impressao />
+      <ConteudoRelatorio relatorio={relatorio} comparacao={comparacao} impressao />
       <p className="mt-3 border-t border-gray-300 pt-1.5 text-[10px] text-gray-600">
         Números calculados pelo Conecta Trindade com os pedidos abertos no período. Sem dados pessoais dos cidadãos.
       </p>
