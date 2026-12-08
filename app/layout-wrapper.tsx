@@ -18,7 +18,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex flex-col bg-[#eef1ef]">
         <CityHeader />
         {/* No celular, espaço para a barra inferior não cobrir o conteúdo */}
-        <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
+        <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
         <CityFooter />
         <MobileTabBar />
       </div>

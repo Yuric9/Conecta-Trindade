@@ -64,7 +64,7 @@ export function AdminMobileNav({
     <>
       <nav
         aria-label="Seções do painel"
-        className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${principais.length + 1}, minmax(0, 1fr))` }}>
           {principais.map(({ id, label, icon: Icon }) => {
