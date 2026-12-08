@@ -1,4 +1,5 @@
 'use client';
+import { InfoRegiaoOS } from '@/components/ficha-os';
 
 /**
  * "Minha fila": o painel de trabalho de cada função.
@@ -266,6 +267,7 @@ function ItemFila({
           <MapPin className="w-3.5 h-3.5 text-[#006653] shrink-0 mt-0.5" />
           <span className="truncate">{c.endereco_texto || 'Sem endereço'}</span>
         </p>
+        <InfoRegiaoOS os={c} className="ml-5" />
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
           <span className="flex items-center gap-1">
             <User className="w-3 h-3" />

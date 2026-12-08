@@ -24,6 +24,7 @@ export type ChamadoCategoria =
   | 'VAZAMENTO'
   | 'PODA'
   | 'ROCAGEM'
+  | 'VARRICAO'
   | 'OUTROS';
 
 export type ChamadoSecretaria =
@@ -50,6 +51,9 @@ export interface Chamado {
   longitude: number;
   endereco_texto?: string;
   fotos: string[];
+  /** Bairro informado pelo cidadão e o bairro cadastrado que ele corresponde */
+  bairro?: string | null;
+  bairro_id?: string | null;
   status: ChamadoStatus;
   secretaria?: ChamadoSecretaria | null;
   prioridade?: 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE';
@@ -163,6 +167,15 @@ export const CATEGORIAS: CategoriaItem[] = [
     secretaria: 'INFRAESTRUTURA',
   },
   {
+    id: 'VARRICAO',
+    label: 'Varrição de Vias',
+    icon: 'Brush',
+    emoji: '🧹',
+    cor: '#14b8a6',
+    slaHoras: 72,
+    secretaria: 'INFRAESTRUTURA',
+  },
+  {
     id: 'OUTROS',
     label: 'Outras Demandas',
     icon: 'AlertCircle',
@@ -198,6 +211,7 @@ export const SLA_PADRAO_HORAS: Record<ChamadoCategoria, number> = {
   VAZAMENTO: 24,
   PODA: 168,
   ROCAGEM: 120,
+  VARRICAO: 72,
   OUTROS: 120,
 };
 
@@ -325,6 +339,18 @@ export function normalizeCategoria(cat?: string | null): ChamadoCategoria {
   if (!cat) return 'OUTROS';
   const clean = cat.trim();
   const upper = clean.toUpperCase();
+
+  // Antes de LIXO: "Varrição e limpeza de vias" contém LIMPEZA
+  if (
+    upper === 'VARRICAO' ||
+    upper.includes('VARRI') ||
+    upper.includes('VARREC') ||
+    upper.includes('VARREÇ') ||
+    upper.includes('VARRIÇ') ||
+    upper.includes('VARRE')
+  ) {
+    return 'VARRICAO';
+  }
 
   if (
     upper === 'ROCAGEM' ||

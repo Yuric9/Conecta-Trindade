@@ -1,4 +1,5 @@
 'use client';
+import { InfoRegiaoOS } from '@/components/ficha-os';
 
 import React, { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -399,6 +400,7 @@ export default function AdminModalEditChamado({
               placeholder="Ex: Av. Raimundo de Aquino, Setor Oeste, Trindade - GO"
               className="h-9 text-xs mt-1 bg-white"
             />
+            {chamado && <InfoRegiaoOS os={chamado} className="mt-1" />}
           </div>
 
           {/* Descrição do Chamado */}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { UseFormReturn } from 'react-hook-form';
 import { ArrowLeft, Camera, ImagePlus, Loader2, Locate, X, Check, AlertCircle } from 'lucide-react';
 import { CategoriaIcone } from '@/components/categoria-icone';
+import { CampoBairro } from '@/components/campo-bairro';
 import { LocalNoMapa } from '@/components/local-no-mapa';
 
 /**
@@ -13,12 +14,12 @@ import { LocalNoMapa } from '@/components/local-no-mapa';
  * computador, que ficam em app/solicitar/page.tsx.
  */
 
-type Campo = 'categoria' | 'foto_url' | 'endereco' | 'descricao' | 'nome' | 'cpf' | 'telefone';
+type Campo = 'categoria' | 'foto_url' | 'endereco' | 'bairro' | 'descricao' | 'nome' | 'cpf' | 'telefone';
 
 const PASSOS: { titulo: string; campos: Campo[] }[] = [
   { titulo: 'O que aconteceu?', campos: ['categoria'] },
   { titulo: 'Tire uma foto', campos: [] },
-  { titulo: 'Onde é o problema?', campos: ['endereco'] },
+  { titulo: 'Onde é o problema?', campos: ['endereco', 'bairro'] },
   { titulo: 'Conte o que viu', campos: ['descricao'] },
   { titulo: 'Seus dados', campos: ['nome', 'cpf', 'telefone'] },
 ];
@@ -26,6 +27,7 @@ const PASSOS: { titulo: string; campos: Campo[] }[] = [
 interface Props {
   form: UseFormReturn<any>;
   categorias: { value: string; label: string }[];
+  bairros: string[];
   fotoPreview: string | null;
   compressing: boolean;
   onPhotoSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -211,6 +213,20 @@ export function SolicitarWizard(props: Props) {
                 {...register('endereco')}
               />
               <Erro mensagem={erros.endereco?.message} />
+            </div>
+            <div>
+              <label htmlFor="wiz-bairro" className="block text-sm font-medium text-gray-700 mb-2">
+                Bairro <span className="text-gray-400 font-normal">(opcional)</span>
+              </label>
+              <CampoBairro
+                id="wiz-bairro"
+                value={watch('bairro') ?? ''}
+                onChange={(v) => setValue('bairro', v, { shouldValidate: true })}
+                sugestoes={props.bairros}
+                className={campoClasse}
+              />
+              <p className="mt-1.5 text-sm text-gray-500">Ajuda a equipe a encontrar o local mais rápido.</p>
+              <Erro mensagem={erros.bairro?.message} />
             </div>
             <LocalNoMapa form={form} altura="240px" />
           </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Lightbulb, Construction, Trash2, Droplet, FileText, ArrowRight, Truck, Search, Scissors, TreePine, MoreHorizontal } from 'lucide-react';
+import { Lightbulb, Construction, Trash2, Droplet, FileText, ArrowRight, Truck, Search, Scissors, TreePine, MoreHorizontal, Brush } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 
@@ -10,6 +10,7 @@ const CATEGORIAS = [
   { icon: Construction, label: 'Buracos e pavimentação', cat: 'Buracos e Pavimentação' },
   { icon: Trash2, label: 'Limpeza e entulho', cat: 'Limpeza e Entulho' },
   { icon: Scissors, label: 'Roçagem e capina', cat: 'Roçagem e Capina' },
+  { icon: Brush, label: 'Varrição', cat: 'Varrição de Vias' },
   { icon: TreePine, label: 'Poda de árvores', cat: 'Poda e Arborização' },
   { icon: Droplet, label: 'Vazamento de água', cat: 'Vazamento de Água' },
   { icon: MoreHorizontal, label: 'Outros serviços', cat: 'Outros Serviços' },

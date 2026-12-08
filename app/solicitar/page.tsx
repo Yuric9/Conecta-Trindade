@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { CampoBairro, useBairrosAtivos, grafiaCadastrada } from '@/components/campo-bairro';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -92,6 +93,7 @@ const chamadoFormSchema = z.object({
   endereco: z
     .string()
     .min(5, { message: 'Informe o endereço completo com rua, setor e ponto de referência.' }),
+  bairro: z.string().max(120, { message: 'O bairro pode ter no máximo 120 caracteres.' }).optional(),
   foto_url: z.string().optional(),
   // Ponto no mapa (opcional): preenchido pelo GPS ou tocando no mapa
   latitude: z.number().optional(),
@@ -106,9 +108,9 @@ const CATEGORIAS_MUNICIPAIS = [
   { value: 'Buracos e Pavimentação', label: 'Buracos e Pavimentação Asfáltica (Tapa-buraco)' },
   { value: 'Limpeza e Entulho', label: 'Limpeza Urbana, Entulho e Descarte Irregular' },
   { value: 'Roçagem e Capina', label: 'Roçagem e Capina (Mato Alto, Lotes e Vias Públicas)' },
+  { value: 'Varrição de Vias', label: 'Varrição de Ruas e Calçadas' },
   { value: 'Poda e Arborização', label: 'Poda de Árvores e Riscos de Queda' },
   { value: 'Vazamento de Água', label: 'Vazamento de Água ou Esgoto em Via Pública' },
-  { value: 'Sinalização e Trânsito', label: 'Sinalização de Trânsito, Semáforos e Placas' },
   { value: 'Outros Serviços', label: 'Outros Serviços Municipais' },
 ];
 
@@ -130,6 +132,7 @@ export default function SolicitarPage() {
   const [localizando, setLocalizando] = useState(false);
   // Reinicia o passo a passo do celular depois de um envio
   const [wizardKey, setWizardKey] = useState(0);
+  const bairrosCadastrados = useBairrosAtivos();
 
   // 2. Inicialização do React Hook Form com Zod
   const form = useForm<ChamadoFormValues>({
@@ -141,6 +144,7 @@ export default function SolicitarPage() {
       categoria: '',
       descricao: '',
       endereco: '',
+      bairro: '',
       foto_url: '',
       latitude: undefined,
       longitude: undefined,
@@ -178,6 +182,7 @@ export default function SolicitarPage() {
             (catParam.toLowerCase().includes('ilum') && c.value.includes('Iluminação')) ||
             (catParam.toLowerCase().includes('bura') && c.value.includes('Buracos')) ||
             (catParam.toLowerCase().includes('lixo') && c.value.includes('Limpeza')) ||
+            (catParam.toLowerCase().includes('varr') && c.value.includes('Varrição')) ||
             (catParam.toLowerCase().includes('poda') && c.value.includes('Poda')) ||
             (catParam.toLowerCase().includes('vaza') && c.value.includes('Vazamento'))
         );
@@ -255,6 +260,10 @@ export default function SolicitarPage() {
           if (res.ok) {
             const data = await res.json();
             const a = data.address || {};
+            const bairroGeo: string | undefined = a.suburb || a.neighbourhood || a.quarter;
+            if (bairroGeo && !form.getValues('bairro')?.trim()) {
+              form.setValue('bairro', grafiaCadastrada(bairroGeo, bairrosCadastrados), { shouldValidate: true });
+            }
             const partes = [
               [a.road, a.house_number].filter(Boolean).join(', '),
               a.suburb || a.neighbourhood || a.quarter,
@@ -313,6 +322,7 @@ export default function SolicitarPage() {
         categoria: values.categoria,
         descricao: values.descricao.trim(),
         endereco: values.endereco.trim(),
+        bairro: values.bairro?.trim() || undefined,
         foto_url: values.foto_url || null,
         latitude: values.latitude ?? null,
         longitude: values.longitude ?? null,
@@ -348,6 +358,7 @@ export default function SolicitarPage() {
         categoria: '',
         descricao: '',
         endereco: '',
+        bairro: '',
         foto_url: '',
         latitude: undefined,
         longitude: undefined,
@@ -371,6 +382,7 @@ export default function SolicitarPage() {
           key={wizardKey}
           form={form}
           categorias={CATEGORIAS_MUNICIPAIS}
+          bairros={bairrosCadastrados}
           fotoPreview={fotoPreview}
           compressing={compressing}
           onPhotoSelect={handlePhotoSelect}
@@ -624,6 +636,32 @@ export default function SolicitarPage() {
                         </FormControl>
                         <FormDescription className="text-[11px] text-gray-400">
                           Informe a rua, número ou lote/quadra, bairro e pontos de referência conhecidos em Trindade.
+                        </FormDescription>
+                        <FormMessage className="text-xs text-red-600" />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Bairro (opcional) */}
+                  <FormField
+                    control={form.control}
+                    name="bairro"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-gray-700">Bairro (opcional)</FormLabel>
+                        <FormControl>
+                          <CampoBairro
+                            id="bairro"
+                            value={field.value ?? ''}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            sugestoes={bairrosCadastrados}
+                            disabled={isSubmitting}
+                            className="flex h-10 w-full rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
+                          />
+                        </FormControl>
+                        <FormDescription className="text-[11px] text-gray-400">
+                          Ajuda a equipe a encontrar o local mais rápido.
                         </FormDescription>
                         <FormMessage className="text-xs text-red-600" />
                       </FormItem>

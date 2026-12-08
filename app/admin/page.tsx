@@ -586,6 +586,8 @@ export default function AdminPage() {
           categoria: normalizeCategoria(c.categoria_servico || c.categoria || existing?.categoria),
           descricao: c.descricao || existing?.descricao || '',
           endereco_texto: c.endereco || c.endereco_texto || existing?.endereco_texto || 'Trindade - GO',
+          bairro: c.bairro ?? existing?.bairro ?? null,
+          bairro_id: c.bairro_id ?? existing?.bairro_id ?? null,
           // Sem localização salva, o chamado não aparece no mapa (antes
           // todos caíam empilhados no centro da cidade).
           latitude: c.latitude ?? existing?.latitude ?? (null as any),
@@ -1021,6 +1023,7 @@ export default function AdminPage() {
       categoria: novo.categoria || 'ILUMINACAO',
       descricao: novo.descricao || '',
       endereco_texto: novo.endereco_texto || 'Trindade - GO',
+      bairro: novo.bairro ?? null,
       latitude: novo.latitude || -16.6496,
       longitude: novo.longitude || -49.4912,
       fotos: novo.fotos || [],
