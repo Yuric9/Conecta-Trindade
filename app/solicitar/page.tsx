@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { validarCPF } from '@/lib/utils';
 import {
   Form,
   FormControl,
@@ -75,7 +76,10 @@ const chamadoFormSchema = z.object({
     .refine(
       (val) => val.replace(/\D/g, '').length === 11,
       { message: 'CPF inválido. Deve conter exatamente 11 dígitos numéricos.' }
-    ),
+    )
+    .refine((val) => val.replace(/\D/g, '').length !== 11 || validarCPF(val), {
+      message: 'CPF inválido. Confira os números digitados.',
+    }),
   telefone: z
     .string()
     .optional()

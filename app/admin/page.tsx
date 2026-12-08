@@ -2183,6 +2183,14 @@ export default function AdminPage() {
                                         {vencido ? 'vencido' : osEmAberto(c.status) ? prazoRestante(c.sla_limite) : 'encerrada'}
                                       </span>
                                     </span>
+                                  ) : c.status === 'Na Secretaria' && c.na_secretaria_em &&
+                                    Date.now() - new Date(c.na_secretaria_em).getTime() > 24 * 3600000 ? (
+                                    // Sem prazo ainda, mas parada na fila da regional há mais de 24 h
+                                    <span className="text-[11px] font-medium text-red-700">
+                                      <AlertTriangle className="inline w-3 h-3 mr-0.5 -mt-0.5" />
+                                      Parada na fila
+                                      <span className="block text-[10px] font-normal text-gray-500">há mais de 24 h</span>
+                                    </span>
                                   ) : (
                                     <span className="text-[11px] text-gray-400">—</span>
                                   )}

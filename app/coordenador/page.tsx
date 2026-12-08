@@ -540,6 +540,12 @@ export default function CoordenadorPage() {
         onFechar={() => setFicha(null)}
         onImprimir={(os) => imprimir('ficha', [os])}
         imprimindo={preparandoImpressao}
+        trabalhando={Boolean(ficha && ocupado === ficha.id)}
+        onIniciar={(os) => executarAcao(os, 'iniciar')}
+        onAbrirAcao={(os, acao) => {
+          setFicha(null);
+          setDialogo({ os, acao });
+        }}
       />
 
       {impressao && (
@@ -571,17 +577,23 @@ export default function CoordenadorPage() {
   );
 }
 
-/** A O.S. completa na tela, com Imprimir e Mapa. */
+/** A O.S. completa na tela, com Imprimir, Mapa e as ações do coordenador. */
 function DialogoFicha({
   os,
   onFechar,
   onImprimir,
   imprimindo,
+  trabalhando,
+  onIniciar,
+  onAbrirAcao,
 }: {
   os: MinhaOS | null;
   onFechar: () => void;
   onImprimir: (os: MinhaOS) => void;
   imprimindo: boolean;
+  trabalhando: boolean;
+  onIniciar: (os: MinhaOS) => void;
+  onAbrirAcao: (os: MinhaOS, acao: 'executar' | 'devolver') => void;
 }) {
   const [qr, setQr] = useState<string | null>(null);
 
@@ -612,6 +624,41 @@ function DialogoFicha({
         <div className="rounded-lg border border-gray-200 p-3 sm:p-5">
           <FolhaOS os={os} qr={qr} />
         </div>
+
+        {/* Mesmas ações do cartão: quem usa a Lista não precisa voltar aos Cartões */}
+        {(os.status === 'Encaminhada' || os.status === 'Em Andamento') && (
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-3">
+            <button
+              type="button"
+              onClick={() => onAbrirAcao(os, 'devolver')}
+              className="flex items-center gap-1 px-3 h-11 text-sm font-medium text-gray-600 hover:text-gray-900"
+            >
+              <Undo2 className="w-4 h-4" />
+              Devolver
+            </button>
+            {os.status === 'Encaminhada' ? (
+              <Button
+                type="button"
+                onClick={() => onIniciar(os)}
+                disabled={trabalhando}
+                className="h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5"
+              >
+                {trabalhando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                Iniciar
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => onAbrirAcao(os, 'executar')}
+                disabled={trabalhando}
+                className="h-11 bg-[#006653] hover:bg-[#005242] text-white font-semibold gap-1.5"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Executei
+              </Button>
+            )}
+          </div>
+        )}
 
         <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2">
           <Button type="button" variant="outline" onClick={onFechar} className="h-11">

@@ -260,8 +260,8 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
               {ativos.length === 0 ? (
                 <p className="mt-1 flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  Nenhum coordenador {osRegiao ? `na ${nomeRegiao(osRegiao)}` : 'sem região'}. Cadastre na aba Usuários com a função
-                  &quot;Coordenador de Serviço&quot; e a região correta.
+                  Nenhum coordenador {osRegiao ? `na ${nomeRegiao(osRegiao)}` : 'sem região'}. O administrador do sistema cadastra na aba
+                  Usuários, com a função &quot;Coordenador de Serviço&quot; e a região correta.
                 </p>
               ) : (
                 <>

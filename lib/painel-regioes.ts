@@ -123,7 +123,13 @@ function calcularDemo(): LinhaRegiao[] {
       na_fila: abertas.filter((c: any) => c.status === 'Na Secretaria').length,
       com_coordenador: abertas.filter((c: any) => ['Encaminhada', 'Em Andamento'].includes(c.status)).length,
       aguardando: abertas.filter((c: any) => c.status === 'Aguardando Confirmação').length,
-      atrasadas: abertas.filter((c: any) => c.sla_limite && new Date(c.sla_limite).getTime() < agora).length,
+      // Mesma regra do banco: prazo vencido, ou parada na fila da regional há mais de 24 h
+      atrasadas: abertas.filter(
+        (c: any) =>
+          (c.sla_limite && new Date(c.sla_limite).getTime() < agora) ||
+          (!c.sla_limite && c.status === 'Na Secretaria' && c.na_secretaria_em &&
+            agora - new Date(c.na_secretaria_em).getTime() > 24 * HORA)
+      ).length,
       sem_prazo: abertas.filter((c: any) => !c.sla_limite).length,
       concluidas_30d: concluidas.length,
       concluidas_no_prazo_30d: noPrazo.length,

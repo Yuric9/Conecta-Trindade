@@ -7,6 +7,7 @@ import { requireStaff, usuarioOpcional } from '@/lib/supabase/server-auth';
 import { clienteAdminSupabase } from '@/lib/supabase/server-admin';
 import { enviarFoto, assinarFotosDaLista, caminhoDaFoto, BUCKET_FOTOS } from '@/lib/fotos-os';
 import { isWithinTrindade } from '@/lib/geo';
+import { validarCPF } from '@/lib/utils';
 
 // "Em Análise" saiu do fluxo da O.S. (ver lib/os-status.ts)
 const STATUS_VALIDOS: StatusChamado[] = [
@@ -147,6 +148,8 @@ export async function POST(req: NextRequest) {
       const cpfNumeros = limparCpf(cpf);
       if (cpfNumeros.length !== 11) {
         errosValidacao.push('CPF inválido. Deve conter 11 dígitos numéricos');
+      } else if (!validarCPF(cpfNumeros)) {
+        errosValidacao.push('CPF inválido. Confira os números digitados');
       }
     }
 
