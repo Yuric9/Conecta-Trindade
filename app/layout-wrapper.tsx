@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { AuthProvider } from '@/lib/auth-context';
 import { CityHeader, CityFooter } from '@/components/city-header';
 import { MobileTabBar } from '@/components/mobile-tab-bar';
+import { AppInstalavel } from '@/components/app-instalavel';
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   // Registra o service worker (app instalável + tela de "sem internet").
@@ -21,6 +22,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
         <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
         <CityFooter />
         <MobileTabBar />
+        <AppInstalavel />
       </div>
     </AuthProvider>
   );

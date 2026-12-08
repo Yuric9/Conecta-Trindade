@@ -22,6 +22,8 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: 'Nova solicitação', url: '/solicitar', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
       { name: 'Acompanhar protocolo', url: '/acompanhar', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Minhas O.S. (coordenador)', url: '/coordenador', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Painel (regional e central)', url: '/admin', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
     ],
   };
 }
