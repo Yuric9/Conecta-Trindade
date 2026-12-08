@@ -44,14 +44,14 @@ export function CityHeader() {
     <header className="sticky top-0 z-50 w-full">
       <div className="bg-[#005847] border-b border-white/10">
         <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 md:h-20 pt-[env(safe-area-inset-top)] md:pt-0">
+          <div className="flex items-center justify-between h-14 lg:h-20 pt-[env(safe-area-inset-top)] lg:pt-0">
             <Link href="/" className="flex items-center gap-3.5 min-h-[44px]">
               <img
                 src="/images/logo-trindade.png"
                 alt="Prefeitura de Trindade - Onde o Futuro acontece Hoje"
-                className="h-9 md:h-14 w-auto max-w-[180px] md:max-w-[270px] object-contain"
+                className="h-9 lg:h-14 w-auto max-w-[180px] lg:max-w-[270px] object-contain"
               />
-              <div className="hidden md:flex flex-col border-l border-white/20 pl-3 py-0.5">
+              <div className="hidden xl:flex flex-col border-l border-white/20 pl-3 py-0.5">
                 <span className="text-sm font-semibold text-white font-heading">
                   Conecta Trindade
                 </span>
@@ -62,7 +62,7 @@ export function CityHeader() {
             </Link>
 
             {/* Navegação principal */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-1">
               {navItems.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -116,7 +116,7 @@ export function CityHeader() {
             </nav>
 
             {/* Menu do usuário / Login */}
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2">
               {profile ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -172,7 +172,7 @@ export function CityHeader() {
 
 export function CityFooter() {
   return (
-    <footer className="hidden md:block bg-[#005847] text-white">
+    <footer className="hidden lg:block bg-[#005847] text-white">
       <div className="max-w-6xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>

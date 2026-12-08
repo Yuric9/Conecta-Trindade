@@ -217,7 +217,7 @@ export default function CoordenadorPage() {
   const itens = grupos[aba];
 
   return (
-    <div className="bg-[#eef1ef] min-h-[calc(100vh-200px)] pb-24 md:pb-10">
+    <div className="bg-[#eef1ef] min-h-[calc(100vh-200px)] pb-24 lg:pb-10">
       {!isSupabaseConfigured && (
         <div className="bg-amber-500/10 border-b border-amber-400/30 text-amber-900 px-4 py-2 text-xs">
           <strong>Modo demonstração:</strong> você está vendo a tela como o coordenador de exemplo (João).
