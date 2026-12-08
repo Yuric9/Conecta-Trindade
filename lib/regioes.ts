@@ -110,15 +110,26 @@ const SETORES_POR_REGIAO: Record<RegiaoId, string[]> = {
   1: [
     'Setor Central', 'Bairro Santuario', 'Setor Sul', 'Setor Sul - Parte Batalhão',
     'Setor Ana Rosa', 'Ana Rosa', 'Vila dos Sonhos', 'Jardim Imperial II',
+    // Pela leitura das imagens (sobre a linha da divisa ou na faixa leste); o admin ajusta se preciso
+    'Vila Pai Eterno', 'Jardim Imperial - Baixada Castori', 'Garavelo I, II',
   ],
-  2: ['Setor Monte Sinai', 'Samarah', 'Setor Chacara Santa Luzia', 'Chacara Santa Luzia'],
+  2: [
+    'Setor Monte Sinai', 'Samarah', 'Setor Chacara Santa Luzia', 'Chacara Santa Luzia',
+    // Pela leitura das imagens (ao norte da rodovia); o admin ajusta se preciso
+    'Jardim Imperial - Norte Rodovia', 'Jardim Decolores', 'Chacara Decolores',
+    'Setor Bela Vista', 'Chacara Cristo Redentor',
+  ],
   3: [
     'Setor Pontakayana', 'Setor Cristina', 'Setor Cristina II', 'Setor Cristina II Expansão',
     'Jardim Marista', 'Setor Morada do Bosque', 'Setor Barcelos', 'Residencial Araguaia',
     'Setor California', 'Residencial Solar Embauba', 'Jardim Scala', 'Loteamento Scala',
     'Residencial Maria Monteiro', 'Maria Monteiro',
   ],
-  4: ['Setor Palmares', SETORES_FORA_DO_CRONOGRAMA.donaIris, 'Maysa', 'Setor Maysa - Av. Elisabeth M.'],
+  4: [
+    'Setor Palmares', SETORES_FORA_DO_CRONOGRAMA.donaIris, 'Maysa', 'Setor Maysa - Av. Elisabeth M.',
+    // Pela leitura das imagens; o admin ajusta se preciso
+    'Maysa II', 'Maysa III', 'Maysa Cascalheira', 'Jardim Ipanema', 'Setor dos Bandeirantes',
+  ],
 };
 
 const REGIAO_POR_SETOR = new Map<string, RegiaoId>(
