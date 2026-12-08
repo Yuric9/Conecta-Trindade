@@ -124,7 +124,7 @@ export default function AdminUsersTab({
   const [formCargo, setFormCargo] = useState('');
   const [formRegiao, setFormRegiao] = useState<RegiaoId | 'NONE'>('NONE');
   const { regioes } = useRegioes();
-  const nomeRegiao = (id: number) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
+  const nomeRegiao = (id: number) => regioes.find((r) => r.id === id)?.nome || `Regional ${id}`;
   const [formServicos, setFormServicos] = useState<ChamadoCategoria[]>([]);
   const [formStatus, setFormStatus] = useState<'ativo' | 'inativo' | 'bloqueado'>('ativo');
   const [formSenha, setFormSenha] = useState('');

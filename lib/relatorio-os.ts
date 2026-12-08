@@ -304,7 +304,7 @@ export function calcularRelatorio(linhas: LinhaRelatorio[], nomeCoordenador: (id
   const porRegiao = agrupar(
     linhas,
     (l) => (l.regiao_id ? String(l.regiao_id) : null),
-    (k) => `Região ${k}`
+    (k) => `Regional ${k}`
   ).sort((a, b) => a.chave.localeCompare(b.chave));
 
   const nomesBairro = new Map<string, string>();

@@ -73,7 +73,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
       ),
     [coordenadores, osRegiao]
   );
-  const nomeRegiao = (id: RegiaoId) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
+  const nomeRegiao = (id: RegiaoId) => regioes.find((r) => r.id === id)?.nome || `Regional ${id}`;
   const sugerida = chamado ? regiaoSugerida(chamado).regiao : null;
   // Sugeridos: os que atendem o serviço desta O.S.
   const sugeridos = useMemo(() => ativos.filter((p) => (p.servicos || []).includes(categoria)), [ativos, categoria]);
