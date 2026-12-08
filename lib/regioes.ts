@@ -10,11 +10,18 @@ import { CRONOGRAMA_OFICIAL_TRINDADE } from '@/lib/rsu-schedule';
 export type RegiaoId = 1 | 2 | 3 | 4;
 export const REGIAO_IDS: RegiaoId[] = [1, 2, 3, 4];
 
+/** Desenho da região no mapa (GeoJSON, coordenadas [lng, lat]). */
+export interface ContornoRegiao {
+  type: 'MultiPolygon';
+  coordinates: number[][][][];
+}
+
 export interface Regiao {
   id: RegiaoId;
   nome: string;
   secretarioNome: string | null;
   telefone: string | null;
+  contorno?: ContornoRegiao | null;
 }
 
 export interface Bairro {
@@ -23,6 +30,14 @@ export interface Bairro {
   regiaoId: RegiaoId | null;
   ativo: boolean;
 }
+
+/** Cor de cada região no mapa (mesmos tons das telas) */
+export const COR_MAPA_REGIAO: Record<RegiaoId, string> = {
+  1: '#0284c7',
+  2: '#d97706',
+  3: '#7c3aed',
+  4: '#e11d48',
+};
 
 /** Cor de cada região nas telas */
 export const COR_REGIAO: Record<RegiaoId, { fundo: string; texto: string; borda: string }> = {
@@ -148,4 +163,65 @@ export function setoresNormalizadosPorRegiao(): Array<{ regiaoId: RegiaoId; nome
     regiaoId,
     nomes: SETORES_POR_REGIAO[regiaoId].map(normalizarBairro),
   }));
+}
+
+/**
+ * Lê o arquivo KML do Google Earth (ou My Maps) e devolve o desenho da
+ * região. Aceita polígonos e também caminhos fechados ("Caminho ou
+ * polígono"). Só o contorno externo de cada polígono é usado.
+ * Lança Error com mensagem para o admin quando o arquivo não serve.
+ */
+export function kmlParaContorno(kml: string): ContornoRegiao {
+  const blocos: string[] = [];
+  const poligonos = kml.match(/<Polygon[\s>][\s\S]*?<\/Polygon>/gi) || [];
+  for (const p of poligonos) {
+    const externo = p.match(/<outerBoundaryIs>[\s\S]*?<coordinates>([\s\S]*?)<\/coordinates>/i);
+    if (externo) blocos.push(externo[1]);
+  }
+  if (blocos.length === 0) {
+    // Sem <Polygon>: usa caminhos (LineString) e anéis soltos
+    const linhas = kml.match(/<(LineString|LinearRing)[\s>][\s\S]*?<\/\1>/gi) || [];
+    for (const l of linhas) {
+      const c = l.match(/<coordinates>([\s\S]*?)<\/coordinates>/i);
+      if (c) blocos.push(c[1]);
+    }
+  }
+
+  const coordinates: number[][][][] = [];
+  for (const bloco of blocos) {
+    const anel: number[][] = [];
+    for (const trio of bloco.trim().split(/\s+/)) {
+      const [lng, lat] = trio.split(',').map(Number);
+      if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue;
+      // Trindade fica perto de -16,6 / -49,5: rejeita pontos de outro lugar
+      if (lat < -17.5 || lat > -15.5 || lng < -50.5 || lng > -48.5) {
+        throw new Error('O desenho tem pontos fora de Trindade. Confira o arquivo KML.');
+      }
+      anel.push([Math.round(lng * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6]);
+    }
+    if (anel.length < 3) continue;
+    const [p0, pn] = [anel[0], anel[anel.length - 1]];
+    if (p0[0] !== pn[0] || p0[1] !== pn[1]) anel.push([...p0]); // fecha o desenho
+    coordinates.push([anel]);
+  }
+
+  if (coordinates.length === 0) {
+    throw new Error('Não encontrei nenhum desenho no arquivo. Exporte a região como KML no Google Earth.');
+  }
+  const pontos = coordinates.reduce((t, p) => t + p[0].length, 0);
+  if (pontos > 20000) throw new Error('O desenho tem pontos demais. Simplifique o contorno e envie de novo.');
+  return { type: 'MultiPolygon', coordinates };
+}
+
+/** O ponto (GPS da O.S.) está dentro do desenho da região? */
+export function pontoNoContorno(lat: number, lng: number, contorno: ContornoRegiao): boolean {
+  return contorno.coordinates.some(([anel]) => {
+    let dentro = false;
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+      const [xi, yi] = anel[i];
+      const [xj, yj] = anel[j];
+      if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) dentro = !dentro;
+    }
+    return dentro;
+  });
 }

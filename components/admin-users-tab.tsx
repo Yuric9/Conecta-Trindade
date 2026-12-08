@@ -232,7 +232,10 @@ export default function AdminUsersTab({
   // Coordenador e gestor sempre pertencem a uma região
   const exigeRegiao = formRole === 'coordenador' || formRole === 'gestor';
   const podeTerRegiao = exigeRegiao || formRole === 'atendente' || formRole === 'fiscal';
-  const faltaRegiao = exigeRegiao && formRegiao === 'NONE';
+  // Usuário antigo (sem região, mesmo papel) continua podendo ser editado ou desativado
+  const legadoSemRegiao =
+    !!editingProfile && editingProfile.role === formRole && (editingProfile.regiao_id ?? null) === null;
+  const faltaRegiao = exigeRegiao && formRegiao === 'NONE' && !legadoSemRegiao;
 
   const alternarServico = (id: ChamadoCategoria) => {
     setFormServicos((atual) => (atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]));

@@ -6,6 +6,7 @@ import {
   REGIOES_PADRAO,
   bairrosDoCronograma,
   ehRegiaoId,
+  kmlParaContorno,
   normalizarBairro,
   regiaoPadraoDoSetor,
   setoresNormalizadosPorRegiao,
@@ -18,6 +19,7 @@ import {
  *  - GET: lista pública das 4 regiões e dos bairros.
  *  - PUT { tipo: 'regiao', id, nome, secretarioNome, telefone }: altera uma região (admin).
  *  - PUT { tipo: 'bairro', id?, nome, regiaoId, ativo }: cria ou altera um bairro (admin).
+ *  - PUT { tipo: 'contorno', id, kml }: grava o desenho da região no mapa; kml null apaga (admin).
  *  - DELETE ?id=...: apaga um bairro (admin).
  *  - POST { acao: 'definir_regiao', ids, regiaoId }: muda a região de vários bairros (admin).
  *  - POST { acao: 'importar_cronograma' }: cadastra os bairros do cronograma de coleta (admin).
@@ -39,6 +41,7 @@ const paraRegiao = (l: any): Regiao => ({
   nome: l.nome,
   secretarioNome: l.secretario_nome ?? null,
   telefone: l.telefone ?? null,
+  contorno: l.contorno ?? null,
 });
 
 const paraBairro = (l: any): Bairro => ({
@@ -57,14 +60,22 @@ function lerRegiaoId(v: unknown): Bairro['regiaoId'] | undefined {
 
 const ehNomeRepetido = (e: any) => e?.code === '23505';
 
+// Banco ainda sem a migration 20261208000004 (coluna contorno)
+const faltaContorno = (e: any) =>
+  (e?.code === 'PGRST204' || e?.code === '42703') && /contorno/.test(String(e?.message ?? ''));
+
+const COLUNAS_REGIAO = 'id, nome, secretario_nome, telefone';
+
 export async function GET() {
   if (!isSupabaseConfigured) {
     return NextResponse.json({ success: true, regioes: memRegioes, bairros: memBairros, source: 'memory' });
   }
-  const [r, b] = await Promise.all([
-    (supabase.from('regioes') as any).select('id, nome, secretario_nome, telefone').order('id'),
+  const lerRegioes = (colunas: string) => (supabase.from('regioes') as any).select(colunas).order('id');
+  let [r, b] = await Promise.all([
+    lerRegioes(`${COLUNAS_REGIAO}, contorno`),
     (supabase.from('bairros') as any).select('id, nome, regiao_id, ativo').order('nome'),
   ]);
+  if (r.error && faltaContorno(r.error)) r = await lerRegioes(COLUNAS_REGIAO);
   if (r.error || b.error) {
     console.error('[API Regiões] erro ao listar:', r.error || b.error);
     return erro(500, 'Não foi possível carregar as regiões e os bairros.');
@@ -103,11 +114,42 @@ export async function PUT(req: NextRequest) {
     const { data, error } = await (auth.client.from('regioes') as any)
       .update({ nome: regiao.nome, secretario_nome: regiao.secretarioNome, telefone: regiao.telefone })
       .eq('id', id)
-      .select('id, nome, secretario_nome, telefone')
+      .select(COLUNAS_REGIAO)
       .single();
     if (error) {
       console.error('[API Regiões] erro ao salvar região:', error);
       return erro(500, 'Não foi possível salvar a região.');
+    }
+    return NextResponse.json({ success: true, regiao: paraRegiao(data) });
+  }
+
+  // ---- Desenho da região no mapa (KML do Google Earth) ----
+  if (body.tipo === 'contorno') {
+    const id = Number(body.id);
+    if (!ehRegiaoId(id)) return erro(400, 'Região inválida.');
+    let contorno = null;
+    if (body.kml !== null) {
+      if (typeof body.kml !== 'string' || body.kml.length > 5_000_000) return erro(400, 'Envie o arquivo KML da região.');
+      try {
+        contorno = kmlParaContorno(body.kml);
+      } catch (e) {
+        return erro(400, e instanceof Error ? e.message : 'Arquivo KML inválido.');
+      }
+    }
+
+    if (!auth.client) {
+      memRegioes = memRegioes.map((r) => (r.id === id ? { ...r, contorno } : r));
+      return NextResponse.json({ success: true, regiao: memRegioes.find((r) => r.id === id) });
+    }
+    const { data, error } = await (auth.client.from('regioes') as any)
+      .update({ contorno })
+      .eq('id', id)
+      .select(`${COLUNAS_REGIAO}, contorno`)
+      .single();
+    if (error) {
+      if (faltaContorno(error)) return erro(500, 'O banco ainda não tem o desenho das regiões: aplique a migration 20261208000004.');
+      console.error('[API Regiões] erro ao salvar contorno:', error);
+      return erro(500, 'Não foi possível salvar o desenho da região.');
     }
     return NextResponse.json({ success: true, regiao: paraRegiao(data) });
   }

@@ -527,7 +527,7 @@ export async function PATCH(req: NextRequest) {
         }
         if (faltaColunaNova(error)) {
           return NextResponse.json(
-            { success: false, error: 'O banco ainda não tem as regiões: aplique a migration 20261208000003.' },
+            { success: false, error: 'O banco ainda não tem os campos novos: aplique as migrations 20261208000002 e 20261208000003.' },
             { status: 500 }
           );
         }

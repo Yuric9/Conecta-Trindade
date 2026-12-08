@@ -498,8 +498,12 @@ export default function AdminPage() {
   const abasPermitidas: AbaAdmin[] =
     papel === 'admin'
       ? ['dashboard', 'chamados', 'coordenadores', 'usuarios', 'regioes', 'regioes-painel', 'orgaos', 'mapa', 'rsu', 'relatorios', 'configuracoes']
-      : ['fila', 'chamados', 'coordenadores', 'regioes-painel', 'mapa', 'relatorios'];
+      : ['fila', 'chamados', 'coordenadores', 'mapa', 'relatorios'];
   const escopo = escopoOS(!isSupabaseConfigured || isAdmin ? { role: 'admin' } : profile);
+  // Painel das regionais: admin, central e regional (a secretaria antiga, sem região, não)
+  if (papel !== 'admin' && (papel === 'central' || escopo.tipo === 'regiao')) {
+    abasPermitidas.splice(3, 0, 'regioes-painel');
+  }
   const { regioes: regioesCad, regiaoSugerida } = useRegioes();
   const [roteando, setRoteando] = useState(false);
 
@@ -780,7 +784,7 @@ export default function AdminPage() {
 
   // Pendentes cujo bairro já tem região (a central pode rotear todos de uma vez)
   const pendentesComSugestao = useMemo(
-    () => chamados.filter((c) => normalizarStatusOS(c.status) === 'Pendente' && regiaoSugerida(c).situacao === 'sugerida').length,
+    () => chamados.filter((c) => normalizarStatusOS(c.status) === 'Pendente' && !!c.bairro_id && regiaoSugerida(c).situacao === 'sugerida').length,
     [chamados, regiaoSugerida]
   );
 

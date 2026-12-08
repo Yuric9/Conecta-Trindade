@@ -28,6 +28,12 @@ export async function salvarRegiao(regiao: Regiao): Promise<Regiao> {
   return data.regiao;
 }
 
+/** Grava o desenho da região (texto do arquivo KML); null apaga o desenho. */
+export async function salvarContornoRegiao(id: RegiaoId, kml: string | null): Promise<Regiao> {
+  const data = await enviar('PUT', { tipo: 'contorno', id, kml }, 'Não foi possível salvar o desenho da região.');
+  return data.regiao;
+}
+
 export async function salvarBairro(bairro: Omit<Bairro, 'id'> & { id?: string }): Promise<Bairro> {
   const data = await enviar('PUT', { tipo: 'bairro', ...bairro }, 'Não foi possível salvar o bairro.');
   return data.bairro;
