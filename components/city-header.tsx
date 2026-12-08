@@ -203,6 +203,11 @@ export function CityFooter() {
                   Coleta de lixo por bairro
                 </Link>
               </li>
+              <li>
+                <Link href="/privacidade" className="hover:text-white transition-colors">
+                  Privacidade e seus dados
+                </Link>
+              </li>
             </ul>
           </div>
           <div>

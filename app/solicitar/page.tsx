@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { validarCPF } from '@/lib/utils';
+import { MOTIVO_CPF } from '@/lib/privacidade';
 import {
   Form,
   FormControl,
@@ -493,8 +494,11 @@ export default function SolicitarPage() {
                               disabled={isSubmitting}
                             />
                           </FormControl>
-                          <FormDescription className="text-[11px] text-gray-400">
-                            Usado para consultar suas solicitações pelo portal.
+                          <FormDescription className="text-xs text-gray-600">
+                            {MOTIVO_CPF}{' '}
+                            <Link href="/privacidade" target="_blank" className="font-semibold text-[#006653] underline">
+                              Como usamos seus dados
+                            </Link>
                           </FormDescription>
                           <FormMessage className="text-xs text-red-600" />
                         </FormItem>
