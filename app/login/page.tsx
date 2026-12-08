@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import { validarCPF, formatarCPF, formatarTelefone } from '@/lib/utils';
+import { MOTIVO_CPF } from '@/lib/privacidade';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -333,6 +334,12 @@ function LoginContent() {
                       </div>
                     </div>
                   </div>
+                  <p className="text-xs leading-snug text-gray-600">
+                    {MOTIVO_CPF}{' '}
+                    <Link href="/privacidade" target="_blank" className="font-semibold text-[#006653] underline">
+                      Como usamos seus dados
+                    </Link>
+                  </p>
                 </>
               )}
 

@@ -7,6 +7,7 @@ import { ArrowLeft, Camera, ImagePlus, Loader2, Locate, X, Check, AlertCircle } 
 import { CategoriaIcone } from '@/components/categoria-icone';
 import { CampoBairro } from '@/components/campo-bairro';
 import { LocalNoMapa } from '@/components/local-no-mapa';
+import { MOTIVO_CPF } from '@/lib/privacidade';
 
 /**
  * Nova solicitação no celular: uma pergunta por tela, no estilo de aplicativo.
@@ -267,6 +268,12 @@ export function SolicitarWizard(props: Props) {
                 {...register('cpf', { onChange: (e) => setValue('cpf', props.formatarCpf(e.target.value)) })}
               />
               <Erro mensagem={erros.cpf?.message} />
+              <p className="mt-1.5 text-xs leading-snug text-gray-600">
+                {MOTIVO_CPF}{' '}
+                <Link href="/privacidade" target="_blank" className="font-semibold text-[#006653] underline">
+                  Saiba mais
+                </Link>
+              </p>
             </div>
             <div>
               <label htmlFor="wiz-tel" className="block text-sm font-medium text-gray-700 mb-2">
