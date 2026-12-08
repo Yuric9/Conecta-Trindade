@@ -63,8 +63,8 @@ export function etapasDoPedido(p: DatasPedido): EtapaCidadao[] {
       data: p.created_at,
     },
     {
-      titulo: 'Na Secretaria',
-      descricao: 'Analisado e enviado à Secretaria de Infraestrutura.',
+      titulo: 'Na Regional',
+      descricao: 'Analisado e enviado à Zeladoria Urbana da sua região.',
       data: p.na_secretaria_em ?? null,
     },
     {
@@ -74,7 +74,7 @@ export function etapasDoPedido(p: DatasPedido): EtapaCidadao[] {
     },
     {
       titulo: 'Concluído',
-      descricao: 'Serviço executado e conferido pela Secretaria.',
+      descricao: 'Serviço executado e conferido pela Zeladoria da região.',
       data: p.concluido_em ?? (s === 'Concluído' ? p.updated_at ?? null : null),
     },
   ];

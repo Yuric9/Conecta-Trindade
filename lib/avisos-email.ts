@@ -68,7 +68,7 @@ export function montarAviso(a: AvisoFila): { assunto: string; texto: string } {
     case 'coordenador_cobrado':
       return {
         assunto: 'Cobrança: O.S. em aberto com você',
-        texto: `${ola}\n\nA Secretaria registrou uma cobrança sobre as suas O.S. (${a.detalhe ?? ''}).\n\nVeja a sua lista: ${SITE}/coordenador${rodape}`,
+        texto: `${ola}\n\nA regional registrou uma cobrança sobre as suas O.S. (${a.detalhe ?? ''}).\n\nVeja a sua lista: ${SITE}/coordenador${rodape}`,
       };
     case 'cidadao_designada':
       return {

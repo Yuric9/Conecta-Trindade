@@ -237,7 +237,7 @@ const PEDIDOS_MOTIVO: Record<
   devolver_central: {
     status: 'Pendente',
     titulo: 'Devolver à central',
-    explicacao: 'Use quando o pedido não é da Infraestrutura ou falta informação. A central analisa de novo.',
+    explicacao: 'Use quando o pedido não é desta região ou falta informação. A central analisa de novo.',
     rotulo: 'Por que está voltando',
     botao: 'Devolver à central',
     sucesso: 'devolvida à central',
@@ -245,10 +245,10 @@ const PEDIDOS_MOTIVO: Record<
   retirar: {
     status: 'Na Secretaria',
     titulo: 'Tirar do coordenador',
-    explicacao: 'A O.S. volta para a fila da Secretaria, sem coordenador, para ser encaminhada de novo.',
+    explicacao: 'A O.S. volta para a fila da regional, sem coordenador, para ser encaminhada de novo.',
     rotulo: 'Por que está saindo do coordenador',
     botao: 'Tirar do coordenador',
-    sucesso: 'voltou para a fila da Secretaria',
+    sucesso: 'voltou para a fila da regional',
   },
   recusar: {
     status: 'Em Andamento',
@@ -844,7 +844,7 @@ export default function AdminPage() {
   const pedirCobranca = (chamado: Chamado) => {
     setPedidoMotivo({
       titulo: 'Registrar cobrança do cidadão',
-      explicacao: 'Fica no histórico e a O.S. aparece como "Cobrada" para a Secretaria de Infraestrutura.',
+      explicacao: 'Fica no histórico e a O.S. aparece como "Cobrada" para a Secretaria Executiva da região.',
       rotulo: 'O que o cidadão cobrou (e como: ligação, WhatsApp, balcão)',
       botao: 'Registrar cobrança',
       protocolo: chamado.protocolo,
@@ -989,7 +989,7 @@ export default function AdminPage() {
   }, [chamados]);
 
   const exportCsv = () => {
-    const header = ['O.S. (Ordem de Serviço)', 'Categoria', 'Status', 'Coordenador', 'Prazo', 'Prazo vencido', 'Secretaria', 'Endereço', 'Criado em', 'Concluído em'];
+    const header = ['O.S. (Ordem de Serviço)', 'Categoria', 'Status', 'Coordenador', 'Prazo', 'Prazo vencido', 'Responsável', 'Endereço', 'Criado em', 'Concluído em'];
     const rows = chamados.map((c) => [
       c.protocolo,
       getCategoriaInfo(c.categoria)?.label || c.categoria,
@@ -1341,7 +1341,7 @@ export default function AdminPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           {[
             { label: 'Novas (central)', value: stats.pendentes, icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50', status: 'Pendente', atrasado: false },
-            { label: 'Na Secretaria', value: stats.naSecretaria, icon: Building2, color: 'text-indigo-600', bg: 'bg-indigo-50', status: 'Na Secretaria', atrasado: false },
+            { label: 'Na Regional', value: stats.naSecretaria, icon: Building2, color: 'text-indigo-600', bg: 'bg-indigo-50', status: 'Na Secretaria', atrasado: false },
             { label: 'Em execução', value: stats.andamento, icon: Timer, color: 'text-blue-600', bg: 'bg-blue-50', status: 'Em Andamento', atrasado: false },
             { label: 'Aguardando confirmação', value: stats.aguardando, icon: CheckCircle2, color: 'text-cyan-700', bg: 'bg-cyan-50', status: 'Aguardando Confirmação', atrasado: false },
             { label: 'Prazo vencido', value: stats.atrasados, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50', status: 'TODOS', atrasado: true },

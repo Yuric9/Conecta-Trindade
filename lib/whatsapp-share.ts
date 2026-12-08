@@ -130,7 +130,7 @@ export function formatarOSParaCoordenador(data: WhatsAppOSCoordenadorData): stri
     data.observacao ? `💬 *Observação:* ${data.observacao}` : '',
     ``,
     typeof window !== 'undefined' ? `📲 *Suas O.S.:* ${window.location.origin}/coordenador` : '',
-    `_Prefeitura de Trindade – Secretaria de Infraestrutura_`,
+    `_Prefeitura de Trindade – Zeladoria Urbana_`,
   ];
 
   return lines.filter((line) => line !== '').join('\n').replace(/\n{3,}/g, '\n\n');

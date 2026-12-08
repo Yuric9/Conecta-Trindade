@@ -387,7 +387,7 @@ function FolhaRelatorio({ relatorio, periodo, comparacao }: { relatorio: Relator
         <img src="/images/brasao-trindade.png" alt="" className="h-14 w-auto" />
         <div className="flex-1 leading-tight">
           <p className="text-[13px] font-bold uppercase tracking-wide">Prefeitura Municipal de Trindade</p>
-          <p className="text-[12px]">Secretaria Municipal de Infraestrutura</p>
+          <p className="text-[12px]">Secretarias Executivas de Zeladoria Urbana</p>
           <p className="mt-0.5 text-[15px] font-bold text-[#006653]">Relatório de atendimento · Conecta Trindade</p>
         </div>
         <div className="text-right text-[11px] leading-tight">

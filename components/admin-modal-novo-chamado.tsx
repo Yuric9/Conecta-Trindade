@@ -5,7 +5,7 @@ import { CategoriaIcone } from '@/components/categoria-icone';
 import type { Chamado, ChamadoCategoria, ChamadoSecretaria, ChamadoStatus } from '@/lib/types';
 import {
   CATEGORIAS,
-  SECRETARIAS,
+  SECRETARIAS_ATIVAS,
   SLA_PADRAO_HORAS,
 } from '@/lib/types';
 import {
@@ -162,7 +162,7 @@ export default function AdminModalNovoChamado({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="NONE">Não atribuída</SelectItem>
-                  {(Object.entries(SECRETARIAS) as [ChamadoSecretaria, string][]).map(([k, label]) => (
+                  {(Object.entries(SECRETARIAS_ATIVAS) as [ChamadoSecretaria, string][]).map(([k, label]) => (
                     <SelectItem key={k} value={k}>
                       {label}
                     </SelectItem>

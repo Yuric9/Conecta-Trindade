@@ -700,8 +700,8 @@ function AcompanharContent() {
             <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
               {[
                 { cor: 'bg-amber-400', nome: 'Recebido', texto: 'Seu pedido chegou à Central de Atendimento e está sendo analisado.' },
-                { cor: 'bg-blue-600', nome: 'Em andamento', texto: 'Está com a Secretaria de Infraestrutura ou com a equipe em campo.' },
-                { cor: 'bg-emerald-600', nome: 'Concluído', texto: 'O serviço foi feito e conferido pela Secretaria.' },
+                { cor: 'bg-blue-600', nome: 'Em andamento', texto: 'Está com a Zeladoria Urbana da sua região ou com a equipe em campo.' },
+                { cor: 'bg-emerald-600', nome: 'Concluído', texto: 'O serviço foi feito e conferido pela Zeladoria da região.' },
                 { cor: 'bg-gray-400', nome: 'Cancelado', texto: 'Não será executado. A resposta da Prefeitura explica o motivo.' },
               ].map((st) => (
                 <div key={st.nome}>
