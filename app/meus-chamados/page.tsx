@@ -203,7 +203,7 @@ export default function MeusChamadosPage() {
         <Card className="border-gray-200">
           <CardContent className="p-12 text-center">
             <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-              <FileText className="w-8 h-8 text-gray-400" />
+              <FileText className="w-8 h-8 text-gray-500" />
             </div>
             <h3 className="font-semibold text-gray-700 mb-1">
               {pedidos.length === 0 ? 'Você ainda não fez nenhum pedido' : 'Nenhum pedido nesta situação'}
@@ -241,7 +241,7 @@ export default function MeusChamadosPage() {
                         </div>
                       )}
                       {fotoSegura(p.foto_execucao_url) && (
-                        <span className="absolute bottom-2 left-2 bg-[#006653] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">
+                        <span className="absolute bottom-2 left-2 bg-[#006653] text-white text-xs font-semibold px-1.5 py-0.5 rounded">
                           Serviço feito
                         </span>
                       )}
@@ -275,7 +275,7 @@ export default function MeusChamadosPage() {
 
                         <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-3">
                           <span className="flex items-center gap-1">
-                            <MapPin className="w-3 h-3 text-gray-400" />
+                            <MapPin className="w-3 h-3 text-gray-500" />
                             {p.endereco
                               ? p.endereco.split(',').slice(0, 2).join(',')
                               : p.latitude !== null && p.longitude !== null
@@ -283,7 +283,7 @@ export default function MeusChamadosPage() {
                                 : 'Sem endereço'}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-gray-400" />
+                            <Clock className="w-3 h-3 text-gray-500" />
                             {tempoRelativo(p.created_at)}
                           </span>
                           {s === 'Concluído' && p.concluido_em && (
@@ -317,7 +317,7 @@ export default function MeusChamadosPage() {
                             }}
                             className="text-xs h-8 px-2.5 rounded-md flex items-center gap-1 border-gray-200 hover:bg-gray-50 text-gray-700"
                           >
-                            {copiado === p.id ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5 text-gray-400" />}
+                            {copiado === p.id ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
                             <span>{copiado === p.id ? 'Copiado!' : 'Comprovante'}</span>
                           </Button>
                         </div>
@@ -403,7 +403,7 @@ export default function MeusChamadosPage() {
                   {aberto.descricao || 'Sem descrição.'}
                 </div>
                 <p className="mt-2 flex items-start gap-1.5 text-xs text-gray-600">
-                  <MapPin className="w-3.5 h-3.5 text-gray-400 mt-0.5 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-gray-500 mt-0.5 shrink-0" />
                   {aberto.endereco ||
                     (aberto.latitude !== null && aberto.longitude !== null
                       ? `${aberto.latitude.toFixed(5)}, ${aberto.longitude.toFixed(5)}`

@@ -43,7 +43,7 @@ export function MobileTabBar() {
                   <span className="w-14 h-14 rounded-full bg-[#FFC20E] text-[#173b32] flex items-center justify-center shadow-lg ring-4 ring-white">
                     <Icon className="w-7 h-7" strokeWidth={2.5} />
                   </span>
-                  <span className={`text-[11px] font-medium ${ativo ? 'text-[#006653]' : 'text-gray-600'}`}>{label}</span>
+                  <span className={`text-xs font-medium ${ativo ? 'text-[#006653]' : 'text-gray-600'}`}>{label}</span>
                 </Link>
               </li>
             );
@@ -60,7 +60,7 @@ export function MobileTabBar() {
                 <span className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${ativo ? 'bg-emerald-50' : ''}`}>
                   <Icon className="w-5 h-5" strokeWidth={ativo ? 2.5 : 2} />
                 </span>
-                <span className={`text-[11px] ${ativo ? 'font-semibold' : 'font-medium'}`}>{label}</span>
+                <span className={`text-xs ${ativo ? 'font-semibold' : 'font-medium'}`}>{label}</span>
               </Link>
             </li>
           );

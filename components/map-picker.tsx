@@ -130,6 +130,8 @@ export default function MapPicker({
       const marker = L.marker([safeCoords.lat, safeCoords.lng], {
         draggable: true,
         icon,
+        // Nome lido pelo leitor de tela
+        title: 'Local do problema (arraste para ajustar)',
       }).addTo(map);
 
       markerRef.current = marker;
@@ -164,6 +166,7 @@ export default function MapPicker({
 
         const oMarker = L.marker([orgao.latitude, orgao.longitude], {
           icon: orgaoIcon,
+          title: `${orgao.nome} (${orgao.tipoLabel})`,
         });
 
         oMarker.bindTooltip(
@@ -277,7 +280,8 @@ export default function MapPicker({
         <button
           type="button"
           onClick={() => setShowOrgaos(!showOrgaos)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shadow-md backdrop-blur-md transition-all ${
+          aria-pressed={showOrgaos}
+          className={`flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-sm font-semibold shadow-md backdrop-blur-md transition-all ${
             showOrgaos
               ? 'bg-[#006653] text-white'
               : 'bg-white/95 text-gray-700 hover:bg-white'
@@ -306,15 +310,16 @@ export default function MapPicker({
               );
             }
           }}
-          className="bg-white/95 hover:bg-white text-[#173b32] p-2 rounded-lg text-xs font-semibold shadow-md backdrop-blur-md border border-gray-200 transition-colors"
+          className="bg-white/95 hover:bg-white text-[#173b32] w-11 h-11 flex items-center justify-center rounded-lg shadow-md backdrop-blur-md border border-gray-200 transition-colors"
           title="Usar minha localização GPS"
+          aria-label="Usar minha localização GPS"
         >
           <Navigation className="w-4 h-4 text-[#006653]" />
         </button>
       </div>
 
       {/* Legenda dos limites municipais */}
-      <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-md border border-emerald-200 text-[11px] text-gray-700 flex items-center gap-2 pointer-events-none">
+      <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-md border border-emerald-200 text-xs text-gray-700 flex items-center gap-2 pointer-events-none">
         <span className="inline-block w-6 h-0 border-t-2 border-dashed border-[#006653]" />
         <span className="font-semibold text-[#173b32]">
           Área do Município de Trindade - GO

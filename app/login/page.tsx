@@ -177,10 +177,10 @@ function LoginContent() {
           <button
             type="button"
             onClick={() => handlePortalSwitch('cidadao')}
-            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
+            className={`flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-lg text-sm font-bold transition-all ${
               portal === 'cidadao'
                 ? 'bg-white text-[#005847] shadow-sm ring-1 ring-black/5'
-                : 'text-gray-500 hover:text-gray-900'
+                : 'text-gray-700 hover:text-gray-900'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -189,10 +189,10 @@ function LoginContent() {
           <button
             type="button"
             onClick={() => handlePortalSwitch('servidor')}
-            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
+            className={`flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-lg text-sm font-bold transition-all ${
               portal === 'servidor'
                 ? 'bg-[#004d3e] text-white shadow-sm'
-                : 'text-gray-500 hover:text-gray-900'
+                : 'text-gray-700 hover:text-gray-900'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -216,7 +216,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setMode('login')}
-                  className={`flex-1 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                  className={`flex-1 min-h-[44px] rounded-md text-sm font-semibold transition-all ${
                     mode === 'login'
                       ? 'bg-[#006653] text-white shadow-sm'
                       : 'text-gray-600 hover:text-gray-900'
@@ -227,7 +227,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setMode('signup')}
-                  className={`flex-1 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                  className={`flex-1 min-h-[44px] rounded-md text-sm font-semibold transition-all ${
                     mode === 'signup'
                       ? 'bg-[#006653] text-white shadow-sm'
                       : 'text-gray-600 hover:text-gray-900'
@@ -251,7 +251,7 @@ function LoginContent() {
                 : 'Novo Cadastro de Cidadão'}
             </CardTitle>
 
-            <CardDescription className="text-xs text-gray-500">
+            <CardDescription className="text-sm text-gray-600">
               {portal === 'servidor'
                 ? 'Digite suas credenciais autorizadas para gerenciar chamados e despachos.'
                 : mode === 'login'
@@ -286,13 +286,13 @@ function LoginContent() {
                       Nome completo
                     </Label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                       <Input
                         id="nome"
                         type="text"
                         value={nome}
                         onChange={(e) => setNome(e.target.value)}
-                        className="pl-9 text-sm h-10"
+                        className="pl-9 text-base h-11"
                         placeholder="Ex: Maria da Silva"
                         required
                       />
@@ -309,7 +309,7 @@ function LoginContent() {
                         type="text"
                         value={cpf}
                         onChange={(e) => setCpf(formatarCPF(e.target.value))}
-                        className="text-sm h-10"
+                        className="text-base h-11"
                         placeholder="000.000.000-00"
                         maxLength={14}
                         required
@@ -320,13 +320,13 @@ function LoginContent() {
                         Telefone (WhatsApp)
                       </Label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
                         <Input
                           id="telefone"
                           type="tel"
                           value={telefone}
                           onChange={(e) => setTelefone(formatarTelefone(e.target.value))}
-                          className="pl-8 text-sm h-10"
+                          className="pl-8 text-base h-11"
                           placeholder="(62) 99999-9999"
                           maxLength={15}
                           required
@@ -349,13 +349,13 @@ function LoginContent() {
                   {portal === 'servidor' ? 'E-mail funcional / corporativo' : 'E-mail'}
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                   <Input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-9 text-sm h-10"
+                    className="pl-9 text-base h-11"
                     placeholder={
                       portal === 'servidor'
                         ? 'servidor@trindade.go.gov.br'
@@ -374,19 +374,19 @@ function LoginContent() {
                     Senha
                   </Label>
                   {mode === 'login' && (
-                    <Link href="/esqueci-senha" className="text-[11px] font-semibold text-[#006653] hover:underline">
+                    <Link href="/esqueci-senha" className="inline-flex items-center min-h-[44px] text-sm font-semibold text-[#006653] hover:underline">
                       Esqueci minha senha
                     </Link>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-9 pr-10 text-sm h-10"
+                    className="pl-9 pr-12 text-base h-11"
                     placeholder="••••••••"
                     minLength={6}
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -395,7 +395,7 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-gray-600 hover:text-gray-900"
                     aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -40,12 +40,12 @@ export function LinhaTempoCidadao({ pedido }: { pedido: DatasPedido }) {
               <Circle className="relative w-6 h-6 text-gray-300 shrink-0 bg-white rounded-full" />
             )}
             <div className="min-w-0 -mt-0.5">
-              <p className={`text-sm font-semibold ${e.estado === 'futura' ? 'text-gray-400' : 'text-gray-900'}`}>
+              <p className={`text-sm font-semibold ${e.estado === 'futura' ? 'text-gray-600' : 'text-gray-900'}`}>
                 {e.titulo}
-                {e.estado === 'atual' && <span className="ml-2 text-[11px] font-bold uppercase text-[#006653]">agora</span>}
+                {e.estado === 'atual' && <span className="ml-2 text-xs font-bold uppercase text-[#006653]">agora</span>}
               </p>
-              <p className={`text-xs ${e.estado === 'futura' ? 'text-gray-400' : 'text-gray-600'}`}>{e.descricao}</p>
-              {e.data && <p className="text-[11px] text-gray-500 mt-0.5">{formatData(e.data)}</p>}
+              <p className={`text-xs ${e.estado === 'futura' ? 'text-gray-600' : 'text-gray-600'}`}>{e.descricao}</p>
+              {e.data && <p className="text-xs text-gray-500 mt-0.5">{formatData(e.data)}</p>}
             </div>
           </li>
         );
