@@ -524,7 +524,7 @@ export default function SolicitarPage() {
                               disabled={isSubmitting}
                             />
                           </FormControl>
-                          <FormDescription className="text-[11px] text-gray-400">
+                          <FormDescription className="text-xs text-gray-500">
                             Para envio de atualizações sobre o andamento.
                           </FormDescription>
                           <FormMessage className="text-xs text-red-600" />
@@ -593,7 +593,7 @@ export default function SolicitarPage() {
                             disabled={isSubmitting}
                           />
                         </FormControl>
-                        <FormDescription className="text-[11px] text-gray-400">
+                        <FormDescription className="text-xs text-gray-500">
                           Mínimo de 5 caracteres. Seja específico para ajudar a equipe técnica a localizar a demanda.
                         </FormDescription>
                         <FormMessage className="text-xs text-red-600" />
@@ -615,7 +615,7 @@ export default function SolicitarPage() {
                       size="sm"
                       onClick={handleObterLocalizacaoAtual}
                       disabled={localizando || isSubmitting}
-                      className="h-7 text-[11px] gap-1 text-emerald-800 border-emerald-300 hover:bg-emerald-50"
+                      className="h-7 text-xs gap-1 text-emerald-800 border-emerald-300 hover:bg-emerald-50"
                     >
                       {localizando ? (
                         <Loader2 className="w-3 h-3 animate-spin text-emerald-600" />
@@ -643,7 +643,7 @@ export default function SolicitarPage() {
                             disabled={isSubmitting}
                           />
                         </FormControl>
-                        <FormDescription className="text-[11px] text-gray-400">
+                        <FormDescription className="text-xs text-gray-500">
                           Informe a rua, número ou lote/quadra, bairro e pontos de referência conhecidos em Trindade.
                         </FormDescription>
                         <FormMessage className="text-xs text-red-600" />
@@ -669,7 +669,7 @@ export default function SolicitarPage() {
                             className="flex h-10 w-full rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
                           />
                         </FormControl>
-                        <FormDescription className="text-[11px] text-gray-400">
+                        <FormDescription className="text-xs text-gray-500">
                           Ajuda a equipe a encontrar o local mais rápido.
                         </FormDescription>
                         <FormMessage className="text-xs text-red-600" />
@@ -703,7 +703,7 @@ export default function SolicitarPage() {
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
-                        <div className="bg-emerald-800 text-white text-[10px] px-2 py-0.5 truncate max-w-[12rem] text-center font-medium">
+                        <div className="bg-emerald-800 text-white text-xs px-2 py-0.5 truncate max-w-[12rem] text-center font-medium">
                           {fotoNome || 'Foto anexada'}
                         </div>
                       </div>
@@ -725,7 +725,7 @@ export default function SolicitarPage() {
                             className="hidden"
                           />
                         </label>
-                        <span className="text-[11px] text-gray-400">JPG, PNG ou WebP (Máx. 5MB)</span>
+                        <span className="text-xs text-gray-500">JPG, PNG ou WebP (Máx. 5MB)</span>
                       </div>
                     )}
                   </div>
@@ -750,7 +750,7 @@ export default function SolicitarPage() {
                       </>
                     )}
                   </Button>
-                  <p className="text-center text-[11px] text-gray-400 mt-2">
+                  <p className="text-center text-xs text-gray-500 mt-2">
                     Seus dados pessoais são usados apenas para identificar e acompanhar a solicitação.
                   </p>
                 </div>
@@ -820,7 +820,7 @@ export default function SolicitarPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Status Inicial:</span>
-                <span className="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-[10px]">
+                <span className="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-xs">
                   Pendente
                 </span>
               </div>

@@ -45,7 +45,7 @@ export function CityHeader() {
       <div className="bg-[#005847] border-b border-white/10">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 md:h-20 pt-[env(safe-area-inset-top)] md:pt-0">
-            <Link href="/" className="flex items-center gap-3.5">
+            <Link href="/" className="flex items-center gap-3.5 min-h-[44px]">
               <img
                 src="/images/logo-trindade.png"
                 alt="Prefeitura de Trindade - Onde o Futuro acontece Hoje"

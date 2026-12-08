@@ -53,7 +53,7 @@ function Erro({ mensagem }: { mensagem?: unknown }) {
 }
 
 const campoClasse =
-  'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006653] focus:border-[#006653]';
+  'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#006653] focus:border-[#006653]';
 
 export function SolicitarWizard(props: Props) {
   const { form, categorias, fotoPreview, compressing, localizando, apiError, isSubmitting } = props;
@@ -89,11 +89,11 @@ export function SolicitarWizard(props: Props) {
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 bg-white border-b border-gray-100">
         <div className="flex items-center gap-2 px-2 h-12">
           {passo === 0 ? (
-            <Link href="/" aria-label="Fechar" className="w-10 h-10 flex items-center justify-center rounded-full active:bg-gray-100">
+            <Link href="/" aria-label="Fechar" className="w-11 h-11 flex items-center justify-center rounded-full active:bg-gray-100">
               <X className="w-5 h-5 text-gray-700" />
             </Link>
           ) : (
-            <button type="button" onClick={voltar} aria-label="Voltar" className="w-10 h-10 flex items-center justify-center rounded-full active:bg-gray-100">
+            <button type="button" onClick={voltar} aria-label="Voltar" className="w-11 h-11 flex items-center justify-center rounded-full active:bg-gray-100">
               <ArrowLeft className="w-5 h-5 text-gray-700" />
             </button>
           )}
@@ -217,7 +217,7 @@ export function SolicitarWizard(props: Props) {
             </div>
             <div>
               <label htmlFor="wiz-bairro" className="block text-sm font-medium text-gray-700 mb-2">
-                Bairro <span className="text-gray-400 font-normal">(opcional)</span>
+                Bairro <span className="text-gray-500 font-normal">(opcional)</span>
               </label>
               <CampoBairro
                 id="wiz-bairro"
@@ -245,7 +245,7 @@ export function SolicitarWizard(props: Props) {
             />
             <div className="mt-2 flex justify-between text-sm">
               <Erro mensagem={erros.descricao?.message} />
-              <span className="ml-auto text-gray-400">{descricao.length}/1000</span>
+              <span className="ml-auto text-gray-500">{descricao.length}/1000</span>
             </div>
           </div>
         )}
@@ -277,7 +277,7 @@ export function SolicitarWizard(props: Props) {
             </div>
             <div>
               <label htmlFor="wiz-tel" className="block text-sm font-medium text-gray-700 mb-2">
-                Telefone / WhatsApp <span className="text-gray-400 font-normal">(opcional)</span>
+                Telefone / WhatsApp <span className="text-gray-500 font-normal">(opcional)</span>
               </label>
               <input
                 id="wiz-tel"

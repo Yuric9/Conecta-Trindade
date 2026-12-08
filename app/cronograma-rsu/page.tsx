@@ -124,7 +124,8 @@ export default function CronogramaRSUPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
+                  aria-pressed={activeTab === tab.id}
+                  className={`flex items-center gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'bg-[#FFC20E] text-[#173b32] shadow-sm scale-[1.02]'
                       : 'bg-white/10 text-white hover:bg-white/20 border border-white/10'
@@ -154,7 +155,7 @@ export default function CronogramaRSUPage() {
                     Localize o seu bairro ou setor em Trindade
                   </label>
                   <div className="relative">
-                    <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <Input
                       id="bairro-search-input"
                       type="text"
@@ -167,7 +168,7 @@ export default function CronogramaRSUPage() {
 
                   {/* Atalhos rápidos */}
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-gray-500 mr-1">Acesso rápido:</span>
+                    <span className="text-xs font-semibold text-gray-500 mr-1">Acesso rápido:</span>
                     {[
                       'SETOR CENTRAL',
                       'MAYSA',
@@ -184,7 +185,7 @@ export default function CronogramaRSUPage() {
                           setSelectedBairroNome(b);
                           setSearchTerm('');
                         }}
-                        className={`text-xs px-2.5 py-1 rounded-md transition-all ${
+                        className={`text-sm px-3 min-h-[44px] rounded-md transition-all ${
                           selectedBairroNome === b
                             ? 'bg-[#006653] text-white font-semibold'
                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
@@ -215,10 +216,10 @@ export default function CronogramaRSUPage() {
                               {item.bairro}
                             </span>
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
                                 {item.turno}
                               </span>
-                              <span className="text-[10px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-semibold">
+                              <span className="text-xs text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-semibold">
                                 {item.regiao}
                               </span>
                             </div>
@@ -243,7 +244,7 @@ export default function CronogramaRSUPage() {
                       </Badge>
                     </div>
                     <p className="text-xs text-gray-500 mt-1 flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-gray-400" />
+                      <Building2 className="w-3.5 h-3.5 text-gray-500" />
                       <span>Trindade - GO</span>
                     </p>
                   </div>
@@ -257,7 +258,7 @@ export default function CronogramaRSUPage() {
                           <span className="block text-sm font-semibold text-emerald-800">
                             Tem coleta hoje
                           </span>
-                          <span className="text-xs text-emerald-600 font-medium">
+                          <span className="text-xs text-emerald-800 font-medium">
                             Turno {currentItem.turno} ({horarioInfo.faixa})
                           </span>
                         </div>
@@ -296,7 +297,7 @@ export default function CronogramaRSUPage() {
                         Dias programados para o caminhão compactador passar.
                       </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-gray-200/70 text-[11px] text-gray-500">
+                    <div className="mt-4 pt-3 border-t border-gray-200/70 text-xs text-gray-500">
                       Dias: {currentItem.diasSemana.map((d) => DIAS_SEMANA_LABELS[d].curto).join(', ')}
                     </div>
                   </div>
@@ -321,7 +322,7 @@ export default function CronogramaRSUPage() {
                         Início da rota estimado a partir das <strong>{horarioInfo.inicio}</strong>.
                       </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-blue-200/60 text-[11px] text-blue-800 font-medium">
+                    <div className="mt-4 pt-3 border-t border-blue-200/60 text-xs text-blue-800 font-medium">
                       {horarioInfo.instrucao}
                     </div>
                   </div>
@@ -361,7 +362,7 @@ export default function CronogramaRSUPage() {
                   <Link href={`/solicitar?categoria=${encodeURIComponent("Limpeza e Entulho")}`}>
                     <Button
                       size="sm"
-                      className="bg-[#006653] hover:bg-[#005242] text-white text-xs font-semibold whitespace-nowrap shadow-xs h-9 px-4 gap-1.5"
+                      className="bg-[#006653] hover:bg-[#005242] text-white text-sm font-semibold whitespace-nowrap shadow-xs h-11 px-4 gap-1.5"
                     >
                       <span>Abrir Chamado de Lixo</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -397,7 +398,7 @@ export default function CronogramaRSUPage() {
               <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
                 <Sun className="w-4 h-4 text-amber-600" />
                 <span>Turno Matutino (Manhã - A partir das 07h)</span>
-                <Badge className="bg-amber-100 text-amber-800 border-0 text-[10px]">
+                <Badge className="bg-amber-100 text-amber-800 border-0 text-xs">
                   {resumoHoje.matutino.length} bairros
                 </Badge>
               </h3>
@@ -414,9 +415,9 @@ export default function CronogramaRSUPage() {
                   >
                     <div>
                       <p className="text-xs font-bold text-gray-900">{item.bairro}</p>
-                      <span className="text-[11px] text-gray-500">{item.frequenciaTexto}</span>
+                      <span className="text-xs text-gray-500">{item.frequenciaTexto}</span>
                     </div>
-                    <Badge variant="outline" className="text-[10px] text-emerald-700 bg-emerald-50">
+                    <Badge variant="outline" className="text-xs text-emerald-700 bg-emerald-50">
                       {item.regiao}
                     </Badge>
                   </div>
@@ -429,7 +430,7 @@ export default function CronogramaRSUPage() {
               <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
                 <Sunset className="w-4 h-4 text-blue-600" />
                 <span>Turno Vespertino (Tarde/Noite - A partir das 16h)</span>
-                <Badge className="bg-blue-100 text-blue-800 border-0 text-[10px]">
+                <Badge className="bg-blue-100 text-blue-800 border-0 text-xs">
                   {resumoHoje.vespertino.length} bairros
                 </Badge>
               </h3>
@@ -446,9 +447,9 @@ export default function CronogramaRSUPage() {
                   >
                     <div>
                       <p className="text-xs font-bold text-gray-900">{item.bairro}</p>
-                      <span className="text-[11px] text-gray-500">{item.frequenciaTexto}</span>
+                      <span className="text-xs text-gray-500">{item.frequenciaTexto}</span>
                     </div>
-                    <Badge variant="outline" className="text-[10px] text-blue-700 bg-blue-50">
+                    <Badge variant="outline" className="text-xs text-blue-700 bg-blue-50">
                       {item.regiao}
                     </Badge>
                   </div>
@@ -465,7 +466,7 @@ export default function CronogramaRSUPage() {
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="relative w-64">
-                  <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
                     type="text"
                     placeholder="Filtrar bairro..."
@@ -476,12 +477,12 @@ export default function CronogramaRSUPage() {
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] font-semibold text-gray-500 ml-1">Região:</span>
+                  <span className="text-xs font-semibold text-gray-500 ml-1">Região:</span>
                   {['TODAS', 'CENTRO', 'LESTE'].map((r) => (
                     <button
                       key={r}
                       onClick={() => setFiltroRegiao(r)}
-                      className={`text-xs px-2.5 py-1 rounded-md transition-all ${
+                      className={`text-sm px-3 min-h-[44px] rounded-md transition-all ${
                         filtroRegiao === r
                           ? 'bg-[#006653] text-white font-semibold'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -493,12 +494,12 @@ export default function CronogramaRSUPage() {
                 </div>
 
                 <div className="flex items-center gap-1 ml-1">
-                  <span className="text-[11px] font-semibold text-gray-500">Turno:</span>
+                  <span className="text-xs font-semibold text-gray-500">Turno:</span>
                   {['TODOS', 'MATUTINO', 'VESPERTINO'].map((t) => (
                     <button
                       key={t}
                       onClick={() => setFiltroTurno(t)}
-                      className={`text-xs px-2.5 py-1 rounded-md transition-all ${
+                      className={`text-sm px-3 min-h-[44px] rounded-md transition-all ${
                         filtroTurno === t
                           ? 'bg-blue-700 text-white font-semibold'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -519,7 +520,7 @@ export default function CronogramaRSUPage() {
             <Card className="border-gray-200 shadow-sm bg-white overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-50 text-gray-600 border-b border-gray-200 uppercase font-semibold text-[11px] tracking-wider">
+                  <thead className="bg-gray-50 text-gray-600 border-b border-gray-200 uppercase font-semibold text-xs tracking-wider">
                     <tr>
                       <th className="py-3 px-4">#</th>
                       <th className="py-3 px-4">Bairro / Setor</th>
@@ -533,12 +534,12 @@ export default function CronogramaRSUPage() {
                   <tbody className="divide-y divide-gray-100">
                     {tabelaFiltrada.map((item, idx) => (
                       <tr key={item.id} className="hover:bg-gray-50/80 transition-colors">
-                        <td className="py-3 px-4 text-gray-400 font-mono text-[11px]">{idx + 1}</td>
+                        <td className="py-3 px-4 text-gray-500 font-mono text-xs">{idx + 1}</td>
                         <td className="py-3 px-4 font-bold text-gray-900">{item.bairro}</td>
                         <td className="py-3 px-4 text-gray-700 font-medium">{item.frequenciaTexto}</td>
                         <td className="py-3 px-4">
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                            className={`text-xs font-bold px-2 py-0.5 rounded ${
                               item.turno === 'MATUTINO'
                                 ? 'bg-amber-100 text-amber-900'
                                 : 'bg-blue-100 text-blue-900'
@@ -548,11 +549,11 @@ export default function CronogramaRSUPage() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <Badge variant="outline" className="text-[10px] font-medium">
+                          <Badge variant="outline" className="text-xs font-medium">
                             {item.regiao}
                           </Badge>
                         </td>
-                        <td className="py-3 px-4 text-center text-gray-600 text-[11px]">
+                        <td className="py-3 px-4 text-center text-gray-600 text-xs">
                           {item.diasSemana.map((d) => DIAS_SEMANA_LABELS[d].curto).join(', ')}
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -561,7 +562,7 @@ export default function CronogramaRSUPage() {
                               setSelectedBairroNome(item.bairro);
                               setActiveTab('consulta');
                             }}
-                            className="text-[#006653] hover:underline font-semibold text-[11px]"
+                            className="text-[#006653] hover:underline font-semibold text-xs"
                           >
                             Ver detalhes
                           </button>
