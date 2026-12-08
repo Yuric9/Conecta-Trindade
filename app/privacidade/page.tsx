@@ -60,6 +60,10 @@ export default function PrivacidadePage() {
           </li>
         </ul>
         <p>
+          Se você fez o pedido com a sua conta, enviamos ao seu e-mail avisos sobre o andamento: quando a equipe é
+          designada e quando o serviço é concluído ou encerrado.
+        </p>
+        <p>
           Base legal: execução de políticas públicas e cumprimento das atribuições do Município (art. 7º, III, e art. 23
           da LGPD). Não pedimos dados sensíveis e não usamos seus dados para propaganda.
         </p>
