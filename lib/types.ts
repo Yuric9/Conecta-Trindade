@@ -1,3 +1,4 @@
+import type { RegiaoId } from './regioes';
 import { STATUS_OS, STATUS_OS_INFO, type StatusOS } from './os-status';
 
 export type ChamadoStatus =
@@ -54,6 +55,8 @@ export interface Chamado {
   /** Bairro informado pelo cidadão e o bairro cadastrado que ele corresponde */
   bairro?: string | null;
   bairro_id?: string | null;
+  /** Região de Zeladoria Urbana que cuida da O.S. (null = ainda na central ou legado) */
+  regiao_id?: RegiaoId | null;
   status: ChamadoStatus;
   secretaria?: ChamadoSecretaria | null;
   prioridade?: 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE';
@@ -96,6 +99,8 @@ export interface Profile {
   cargo?: string;
   /** Serviços (categorias) que o coordenador atende */
   servicos?: ChamadoCategoria[];
+  /** Região do servidor (regional ou coordenador); null = central/legado */
+  regiao_id?: RegiaoId | null;
   status?: 'ativo' | 'inativo' | 'bloqueado';
   created_at: string;
   updated_at?: string;

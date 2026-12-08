@@ -58,6 +58,21 @@ export async function POST(req: NextRequest) {
   if (servicos.some((s) => !SERVICOS_VALIDOS.includes(s))) return erro(400, 'Serviço inválido.');
   if (role === 'coordenador' && servicos.length === 0) return erro(400, 'Marque os serviços do coordenador.');
 
+  // Região (1..4): obrigatória para coordenador e gestor (regional); opcional para
+  // atendente/fiscal (sem região = central ou legado); sempre vazia para admin/cidadão.
+  const regiaoBruta = body?.regiao_id;
+  let regiao_id: number | null = null;
+  if (regiaoBruta !== undefined && regiaoBruta !== null && regiaoBruta !== '') {
+    regiao_id = Number(regiaoBruta);
+    if (!Number.isInteger(regiao_id) || regiao_id < 1 || regiao_id > 4) return erro(400, 'Região inválida. Use 1, 2, 3 ou 4.');
+  }
+  if ((role === 'coordenador' || role === 'gestor') && regiao_id === null) {
+    return erro(400, 'Escolha a região do servidor.');
+  }
+  if (role === 'admin' || role === 'cidadao') regiao_id = null;
+  // Com região e sem lotação, a lotação é a Infraestrutura
+  const lotacao = regiao_id !== null && !secretaria ? 'INFRAESTRUTURA' : secretaria;
+
   const telefone = texto(body?.telefone, 30);
   const cpf = texto(body?.cpf, 20);
 
@@ -83,11 +98,13 @@ export async function POST(req: NextRequest) {
     telefone,
     cpf,
     role,
-    secretaria,
+    secretaria: lotacao,
     cargo: texto(body?.cargo, 120),
     servicos: role === 'coordenador' ? servicos : [],
     status: 'ativo',
     updated_at: new Date().toISOString(),
+    // só envia a coluna quando há região (banco sem a migration continua funcionando)
+    ...(regiao_id !== null ? { regiao_id } : {}),
   };
   const { data: salvo, error: erroPerfil } = await (admin.from('profiles') as any)
     .update(perfil)

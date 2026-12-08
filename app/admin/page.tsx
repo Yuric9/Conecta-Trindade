@@ -84,6 +84,7 @@ import {
   Clock,
   AlertCircle,
   Loader2,
+  Gauge,
   Image as ImageIcon,
   X,
   CheckCircle2,
@@ -147,10 +148,16 @@ import {
   osEmAberto,
   prazoVencido,
   papelOS,
-  NOME_PAPEL,
+  escopoOS,
+  nomePapel,
   type PapelOS,
   type StatusOS,
 } from '@/lib/os-status';
+import { RegiaoBadge } from '@/components/regiao-badge';
+import AdminPainelRegioes from '@/components/admin-painel-regioes';
+import { useRegioes } from '@/lib/use-regioes';
+import { rotearPendentesSugeridos } from '@/lib/painel-regioes';
+import { devolverACentral } from '@/lib/regional-os';
 import AdminDialogoMotivo, { type PedidoMotivo } from '@/components/admin-dialogo-motivo';
 import AdminDialogoResposta from '@/components/admin-dialogo-resposta';
 
@@ -254,7 +261,7 @@ const PEDIDOS_MOTIVO: Record<
 
 /** O que cada botão/menu da O.S. faz (montado pela página) */
 interface AcoesOS {
-  enviarSecretaria: () => void;
+  enviarRegional: () => void;
   encaminhar: () => void;
   avancar: (status: StatusOS) => void;
   pedirMotivo: (tipo: TipoMotivo) => void;
@@ -305,9 +312,9 @@ function AcaoPrincipalOS({ chamado, papel, ocupado, acoes }: { chamado: Chamado;
   }
   if (status === 'Pendente' && ehCentral(papel)) {
     return (
-      <Button size="sm" onClick={acoes.enviarSecretaria} disabled={ocupado} className="bg-[#006653] hover:bg-[#005242] text-white text-xs h-8 px-3 gap-1.5 font-semibold">
+      <Button size="sm" onClick={acoes.enviarRegional} disabled={ocupado} className="bg-[#006653] hover:bg-[#005242] text-white text-xs h-8 px-3 gap-1.5 font-semibold">
         <Send className="w-3.5 h-3.5" />
-        Enviar à Secretaria
+        Enviar à regional
       </Button>
     );
   }
@@ -359,9 +366,9 @@ function OSContextMenu({ chamado, papel, enabled, acoes }: { chamado: Chamado; p
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         {status === 'Pendente' && ehCentral(papel) && (
-          <DropdownMenuItem onSelect={acoes.enviarSecretaria}>
+          <DropdownMenuItem onSelect={acoes.enviarRegional}>
             <Send className="w-4 h-4 mr-2 text-indigo-600" />
-            Enviar à Secretaria
+            Enviar à regional
           </DropdownMenuItem>
         )}
         {status === 'Na Secretaria' && ehSecretaria(papel) && (
@@ -474,7 +481,7 @@ export default function AdminPage() {
   const [pedidoMotivo, setPedidoMotivo] = useState<PedidoMotivo | null>(null);
   const [respondendo, setRespondendo] = useState<Chamado | null>(null);
   const [adminTab, setAdminTab] = useState<
-    'fila' | 'dashboard' | 'chamados' | 'coordenadores' | 'usuarios' | 'regioes' | 'orgaos' | 'mapa' | 'rsu' | 'relatorios' | 'configuracoes'
+    'fila' | 'dashboard' | 'chamados' | 'coordenadores' | 'usuarios' | 'regioes' | 'regioes-painel' | 'orgaos' | 'mapa' | 'rsu' | 'relatorios' | 'configuracoes'
   >('chamados');
 
   const isFiscalOrAdmin = Boolean(
@@ -490,8 +497,15 @@ export default function AdminPage() {
   // Usuários, prédios, coleta e configurações são só do administrador
   const abasPermitidas: AbaAdmin[] =
     papel === 'admin'
-      ? ['dashboard', 'chamados', 'coordenadores', 'usuarios', 'regioes', 'orgaos', 'mapa', 'rsu', 'relatorios', 'configuracoes']
+      ? ['dashboard', 'chamados', 'coordenadores', 'usuarios', 'regioes', 'regioes-painel', 'orgaos', 'mapa', 'rsu', 'relatorios', 'configuracoes']
       : ['fila', 'chamados', 'coordenadores', 'mapa', 'relatorios'];
+  const escopo = escopoOS(!isSupabaseConfigured || isAdmin ? { role: 'admin' } : profile);
+  // Painel das regionais: admin, central e regional (a secretaria antiga, sem região, não)
+  if (papel !== 'admin' && (papel === 'central' || escopo.tipo === 'regiao')) {
+    abasPermitidas.splice(3, 0, 'regioes-painel');
+  }
+  const { regioes: regioesCad, regiaoSugerida } = useRegioes();
+  const [roteando, setRoteando] = useState(false);
 
   // Cada um começa vendo a própria fila
   const [filaInicialAplicada, setFilaInicialAplicada] = useState(false);
@@ -531,6 +545,7 @@ export default function AdminPage() {
           nome: c.nome,
           telefone: c.telefone ?? undefined,
           servicos: c.servicos || [],
+          regiao_id: c.regiao_id ?? null,
           status: c.status || 'ativo',
           role: 'coordenador',
           email: '',
@@ -714,6 +729,8 @@ export default function AdminPage() {
             iniciado_em: data.chamado.iniciado_em ?? atualizado.iniciado_em,
             executado_em: data.chamado.executado_em ?? atualizado.executado_em,
             concluido_em: data.chamado.concluido_em ?? null,
+            regiao_id: data.chamado.regiao_id ?? atualizado.regiao_id ?? null,
+            na_secretaria_em: data.chamado.na_secretaria_em ?? atualizado.na_secretaria_em,
             respondido_em: data.chamado.respondido_em ?? atualizado.respondido_em ?? null,
             updated_at: data.chamado.updated_at ?? agora,
           }
@@ -751,18 +768,38 @@ export default function AdminPage() {
     );
   };
 
-  // Central → Secretaria de Infraestrutura
-  const handleEnviarSecretaria = async (chamado: Chamado, dados: DadosEncaminhamento) =>
+  // Central → regional (a região é obrigatória)
+  const handleEnviarRegional = async (chamado: Chamado, dados: DadosEncaminhamento) =>
     atualizarOS(
       chamado,
       {
         status: 'Na Secretaria' as ChamadoStatus,
+        regiao_id: dados.regiao_id ?? null,
         secretaria: 'INFRAESTRUTURA',
         prioridade: dados.prioridade,
         sla_limite: dados.sla_limite,
       },
       dados.observacao
     );
+
+  // Pendentes cujo bairro já tem região (a central pode rotear todos de uma vez)
+  const pendentesComSugestao = useMemo(
+    () => chamados.filter((c) => normalizarStatusOS(c.status) === 'Pendente' && !!c.bairro_id && regiaoSugerida(c).situacao === 'sugerida').length,
+    [chamados, regiaoSugerida]
+  );
+
+  const handleRotearPendentes = async () => {
+    setRoteando(true);
+    try {
+      const n = await rotearPendentesSugeridos();
+      avisoTemporario('success', n > 0 ? `${n} ${n === 1 ? 'O.S. enviada' : 'O.S. enviadas'} às regionais.` : 'Nenhum pendente para rotear agora.');
+      await fetchChamadosFromDatabase();
+    } catch (e: any) {
+      avisoTemporario('error', e?.message || 'Não foi possível rotear os pendentes.', 6000);
+    } finally {
+      setRoteando(false);
+    }
+  };
 
   const pedirMotivo = (chamado: Chamado, tipo: TipoMotivo) => {
     const cfg = PEDIDOS_MOTIVO[tipo];
@@ -774,7 +811,21 @@ export default function AdminPage() {
       perigo: cfg.perigo,
       protocolo: chamado.protocolo,
       confirmar: async (motivo) => {
-        const erro = await atualizarOS(chamado, { status: cfg.status as ChamadoStatus }, motivo);
+        let erro: string | null;
+        if (tipo === 'devolver_central' && isSupabaseConfigured && chamado.id) {
+          // A regional devolve pelo servidor (RPC), que valida a região e grava o histórico
+          try {
+            await devolverACentral(chamado.id, motivo);
+            erro = null;
+            setChamados((prev) =>
+              prev.map((c) => (c.id === chamado.id ? { ...c, status: 'Pendente' as ChamadoStatus, regiao_id: null, coordenador_id: null } : c))
+            );
+          } catch (e: any) {
+            erro = e?.message || 'Não foi possível devolver à central.';
+          }
+        } else {
+          erro = await atualizarOS(chamado, { status: cfg.status as ChamadoStatus }, motivo);
+        }
         if (!erro) avisoTemporario('success', `O.S. ${chamado.protocolo} ${cfg.sucesso}.`);
         return erro;
       },
@@ -815,7 +866,7 @@ export default function AdminPage() {
   };
 
   const acoesDaOS = (c: Chamado): AcoesOS => ({
-    enviarSecretaria: () => setEncaminhar({ chamado: c, destino: 'secretaria' }),
+    enviarRegional: () => setEncaminhar({ chamado: c, destino: 'secretaria' }),
     encaminhar: () => setEncaminhar({ chamado: c, destino: 'coordenador' }),
     avancar: (st) => handleQuickStatusChange(c, st),
     pedirMotivo: (tipo) => pedirMotivo(c, tipo),
@@ -1061,6 +1112,7 @@ export default function AdminPage() {
             secretaria: updated.secretaria ?? null,
             cargo: updated.cargo ?? null,
             servicos: updated.servicos ?? [],
+            regiao_id: updated.regiao_id ?? null,
           }),
         });
         const data = await res.json().catch(() => ({}));
@@ -1078,6 +1130,7 @@ export default function AdminPage() {
           secretaria: updated.secretaria ?? null,
           cargo: updated.cargo ?? null,
           servicos: updated.servicos ?? [],
+          regiao_id: updated.regiao_id ?? null,
           status: updated.status ?? 'ativo',
           updated_at: new Date().toISOString(),
         })
@@ -1230,7 +1283,7 @@ export default function AdminPage() {
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-5 pb-5 md:pb-0 md:pt-6 flex items-end justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold font-heading">
-              {papel === 'central' || papel === 'secretaria' ? NOME_PAPEL[papel] : 'Painel de gestão'}
+              {papel === 'central' || papel === 'secretaria' ? nomePapel(profile, regioesCad) : 'Painel de gestão'}
             </h1>
             <p className="text-emerald-50/90 text-sm mt-0.5">
               {profile?.nome ? `Olá, ${profile.nome.split(' ')[0]}` : 'Conecta Trindade'}
@@ -1246,6 +1299,7 @@ export default function AdminPage() {
             { id: 'chamados' as const, label: 'Ordens de Serviço', icon: ClipboardList, badge: chamados.length },
             { id: 'coordenadores' as const, label: 'Coordenadores', icon: HardHat },
             { id: 'usuarios' as const, label: 'Usuários', icon: UsersRound, badge: profiles.length },
+            { id: 'regioes-painel' as const, label: 'Painel das regionais', icon: Gauge },
             { id: 'regioes' as const, label: 'Regiões e bairros', icon: MapIcon },
             { id: 'orgaos' as const, label: 'Prédios públicos', icon: Building2, badge: orgaos.length },
             { id: 'mapa' as const, label: 'Mapa', icon: MapPinned },
@@ -1282,7 +1336,7 @@ export default function AdminPage() {
       <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
 
         {/* Números: clicar filtra a lista de O.S. (a fila tem os números dela) */}
-        <div className={adminTab === 'fila' || adminTab === 'relatorios' ? 'hidden' : undefined}>
+        <div className={adminTab === 'fila' || adminTab === 'relatorios' || adminTab === 'regioes-painel' ? 'hidden' : undefined}>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           {[
             { label: 'Novas (central)', value: stats.pendentes, icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50', status: 'Pendente', atrasado: false },
@@ -1333,9 +1387,32 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* Painel das regionais: números e cobrança por região */}
+        {adminTab === 'regioes-painel' && (
+          <div className="mb-6">
+            <AdminPainelRegioes
+              papel={papel}
+              regiaoId={escopo.regiaoId}
+            />
+          </div>
+        )}
+
         {/* Minha fila: o painel de trabalho da central ou da Secretaria */}
         {adminTab === 'fila' && (
           <div className="mb-6">
+            {papel === 'central' && pendentesComSugestao > 0 && (
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                <span>
+                  {pendentesComSugestao === 1
+                    ? '1 pedido pendente está em bairro que já tem região.'
+                    : `${pendentesComSugestao} pedidos pendentes estão em bairros que já têm região.`}
+                </span>
+                <Button size="sm" onClick={handleRotearPendentes} disabled={roteando} className="bg-[#006653] hover:bg-[#005242] text-white text-xs h-8 gap-1.5 font-semibold">
+                  {roteando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                  Rotear {pendentesComSugestao} {pendentesComSugestao === 1 ? 'pendente' : 'pendentes'} com sugestão
+                </Button>
+              </div>
+            )}
             <AdminFilaTrabalho
               papel={papel}
               nomeUsuario={profile?.nome}
@@ -2142,6 +2219,7 @@ export default function AdminPage() {
                             <CardContent className="p-4">
                               <div className="flex items-start justify-between gap-2">
                                 <Badge className="font-mono bg-emerald-50 text-[#006653] border border-emerald-200">{c.protocolo}</Badge>
+                                <RegiaoBadge regiaoId={c.regiao_id} className="ml-1" />
                                 <div className="flex flex-col items-end">
                                   <StatusBadge status={c.status} />
                                   <SinaisCentral chamado={c} />
@@ -2350,7 +2428,7 @@ export default function AdminPage() {
         coordenadores={coordenadores}
         open={Boolean(encaminhar)}
         onClose={() => setEncaminhar(null)}
-        onConfirmar={encaminhar?.destino === 'secretaria' ? handleEnviarSecretaria : handleEncaminhar}
+        onConfirmar={encaminhar?.destino === 'secretaria' ? handleEnviarRegional : handleEncaminhar}
       />
 
       {/* Passos que pedem motivo (cancelar, devolver, recusar) */}

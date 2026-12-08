@@ -13,19 +13,23 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { InfoRegiaoOS } from '@/components/ficha-os';
+import { useRegioes } from '@/lib/use-regioes';
+import { COR_REGIAO, REGIAO_IDS, type RegiaoId } from '@/lib/regioes';
 import { Send, MessageCircle, CheckCircle2, AlertTriangle, MapPin, HardHat, Loader2 } from 'lucide-react';
 
 export interface DadosEncaminhamento {
-  /** Vazio quando a central envia à Secretaria (quem escolhe o coordenador é ela) */
+  /** Vazio quando a central envia à regional (quem escolhe o coordenador é ela) */
   coordenador_id: string;
   prioridade: 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE';
   sla_limite: string;
   observacao: string;
+  /** Região escolhida pela central ao enviar à regional */
+  regiao_id?: RegiaoId;
 }
 
 interface Props {
   chamado: Chamado | null;
-  /** 'secretaria': a central envia à Secretaria · 'coordenador': a Secretaria escolhe quem executa */
+  /** 'secretaria': a central envia à regional · 'coordenador': a Secretaria escolhe quem executa */
   destino: 'secretaria' | 'coordenador';
   coordenadores: Profile[];
   open: boolean;
@@ -49,16 +53,28 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
   const [observacao, setObservacao] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [regiaoId, setRegiaoId] = useState<RegiaoId | null>(null);
+  const { regioes, regiaoSugerida } = useRegioes();
   const [enviado, setEnviado] = useState(false);
 
   const categoria = chamado ? normalizeCategoria(chamado.categoria) : 'OUTROS';
   const catInfo = getCategoriaInfo(categoria);
   const jaTemCoordenador = Boolean(chamado?.coordenador_id);
 
+  const osRegiao = chamado?.regiao_id ?? null;
+  // Só coordenadores da região da O.S. (O.S. sem região: coordenadores sem região)
   const ativos = useMemo(
-    () => coordenadores.filter((p) => p.role === 'coordenador' && (p.status || 'ativo') === 'ativo'),
-    [coordenadores]
+    () =>
+      coordenadores.filter(
+        (p) =>
+          p.role === 'coordenador' &&
+          (p.status || 'ativo') === 'ativo' &&
+          (p.regiao_id ?? null) === osRegiao
+      ),
+    [coordenadores, osRegiao]
   );
+  const nomeRegiao = (id: RegiaoId) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
+  const sugerida = chamado ? regiaoSugerida(chamado).regiao : null;
   // Sugeridos: os que atendem o serviço desta O.S.
   const sugeridos = useMemo(() => ativos.filter((p) => (p.servicos || []).includes(categoria)), [ativos, categoria]);
   const opcoes = mostrarTodos || sugeridos.length === 0 ? ativos : sugeridos;
@@ -73,18 +89,23 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
       paraInputLocal(chamado.sla_limite ? new Date(chamado.sla_limite) : new Date(Date.now() + catInfo.slaHoras * 3600000))
     );
     setObservacao('');
+    setRegiaoId(chamado.regiao_id ?? sugerida?.id ?? null);
     setErro(null);
     setEnviado(false);
     setSalvando(false);
     // Reinicia o formulário só quando abre ou troca de O.S.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chamado?.id, open]);
+  }, [chamado?.id, open, sugerida?.id]);
 
   if (!chamado) return null;
 
   const coordenador = ativos.find((p) => p.id === coordenadorId);
 
   const confirmar = async () => {
+    if (paraSecretaria && !regiaoId) {
+      setErro('Escolha a região que vai receber esta O.S.');
+      return;
+    }
     if (!paraSecretaria && !coordenadorId) {
       setErro('Escolha o coordenador responsável.');
       return;
@@ -100,6 +121,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
       prioridade,
       sla_limite: new Date(prazo).toISOString(),
       observacao: observacao.trim(),
+      ...(paraSecretaria && regiaoId ? { regiao_id: regiaoId } : {}),
     });
     setSalvando(false);
     if (falha) setErro(falha);
@@ -126,7 +148,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
   };
 
   const titulo = paraSecretaria
-    ? 'Enviar à Secretaria de Infraestrutura'
+    ? 'Enviar à regional'
     : jaTemCoordenador && normalizarStatusOS(chamado.status) !== 'Na Secretaria'
       ? 'Trocar coordenador'
       : 'Encaminhar ao coordenador';
@@ -137,7 +159,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
         <DialogHeader className="border-b border-gray-100 pb-3">
           <DialogTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
             <Send className="w-4 h-4 text-[#006653]" />
-            {enviado ? (paraSecretaria ? 'O.S. enviada à Secretaria' : 'O.S. encaminhada') : titulo}
+            {enviado ? (paraSecretaria ? 'O.S. enviada à regional' : 'O.S. encaminhada') : titulo}
           </DialogTitle>
           <p className="text-xs text-gray-500 font-mono">{chamado.protocolo}</p>
         </DialogHeader>
@@ -161,7 +183,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
             <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                A O.S. está na fila da <strong>Secretaria de Infraestrutura</strong>, que vai escolher o coordenador.
+                A O.S. está na fila da <strong>{regiaoId ? nomeRegiao(regiaoId) : 'regional'}</strong>, que vai escolher o coordenador.
                 Ficou registrada no histórico.
               </span>
             </div>
@@ -197,9 +219,30 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
         ) : (
           <div className="space-y-4">
             {paraSecretaria ? (
-              <p className="text-xs text-gray-600">
-                Confira o pedido e defina a prioridade e o prazo. A Secretaria recebe a O.S. e escolhe o coordenador.
-              </p>
+              <div>
+                <p className="text-xs text-gray-600">
+                  Escolha a região, confira a prioridade e o prazo. A regional recebe a O.S. e escolhe o coordenador.
+                </p>
+                <Label className="text-xs font-semibold text-gray-700 mt-3 block">Região *</Label>
+                <Select value={regiaoId ? String(regiaoId) : ''} onValueChange={(v) => setRegiaoId(Number(v) as RegiaoId)}>
+                  <SelectTrigger className="h-9 text-xs mt-1 bg-white" aria-label="Região que vai receber a O.S.">
+                    <SelectValue placeholder="Escolha a região" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REGIAO_IDS.map((id) => (
+                      <SelectItem key={id} value={String(id)}>
+                        <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${COR_REGIAO[id].fundo} ${COR_REGIAO[id].texto} ${COR_REGIAO[id].borda}`}>
+                          {nomeRegiao(id)}
+                        </span>
+                        {sugerida?.id === id && <span className="ml-2 text-[10px] text-gray-500">(sugerida pelo bairro)</span>}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {!sugerida && (
+                  <p className="text-[11px] text-amber-700 mt-1">O bairro não indica uma região: escolha com atenção.</p>
+                )}
+              </div>
             ) : (
             <div>
               <div className="flex items-center justify-between">
@@ -217,8 +260,8 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
               {ativos.length === 0 ? (
                 <p className="mt-1 flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  Nenhum coordenador cadastrado. Cadastre na aba Usuários com a função &quot;Coordenador de
-                  Serviço&quot;.
+                  Nenhum coordenador {osRegiao ? `na ${nomeRegiao(osRegiao)}` : 'sem região'}. Cadastre na aba Usuários com a função
+                  &quot;Coordenador de Serviço&quot; e a região correta.
                 </p>
               ) : (
                 <>
@@ -281,7 +324,7 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
 
             <div>
               <Label className="text-xs font-semibold text-gray-700">
-                {paraSecretaria ? 'Observação para a Secretaria' : 'Observação para o coordenador'}
+                {paraSecretaria ? 'Observação para a regional' : 'Observação para o coordenador'}
               </Label>
               <Textarea
                 rows={2}
@@ -310,11 +353,11 @@ export default function AdminModalEncaminhar({ chamado, destino, coordenadores, 
               <Button
                 type="button"
                 onClick={confirmar}
-                disabled={salvando || (!paraSecretaria && ativos.length === 0)}
+                disabled={salvando || (paraSecretaria && !regiaoId) || (!paraSecretaria && ativos.length === 0)}
                 className="bg-[#006653] hover:bg-[#004d3e] text-white text-xs h-9 gap-1.5 font-semibold"
               >
                 {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                {paraSecretaria ? 'Enviar à Secretaria' : titulo === 'Trocar coordenador' ? 'Trocar coordenador' : 'Encaminhar'}
+                {paraSecretaria ? 'Enviar à regional' : titulo === 'Trocar coordenador' ? 'Trocar coordenador' : 'Encaminhar'}
               </Button>
             </DialogFooter>
           </div>

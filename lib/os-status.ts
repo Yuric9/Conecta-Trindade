@@ -11,6 +11,8 @@
  * é só o nome mostrado na tela (`label`).
  */
 
+import type { RegiaoId } from '@/lib/regioes';
+
 export type StatusOS =
   | 'Pendente'
   | 'Na Secretaria'
@@ -147,9 +149,15 @@ export function statusParaCidadao(status: string | null | undefined): 'Pendente'
  */
 export type PapelOS = 'admin' | 'central' | 'secretaria' | 'coordenador';
 
-export function papelOS(
-  perfil: { role?: string | null; secretaria?: string | null; status?: string | null } | null | undefined
-): PapelOS | null {
+export interface PerfilPapel {
+  role?: string | null;
+  secretaria?: string | null;
+  status?: string | null;
+  regiao_id?: number | null;
+}
+
+/** Espelha a função papel_os() do banco. */
+export function papelOS(perfil: PerfilPapel | null | undefined): PapelOS | null {
   if (!perfil || (perfil.status && perfil.status !== 'ativo')) return null;
   switch (perfil.role) {
     case 'admin':
@@ -160,10 +168,33 @@ export function papelOS(
       return 'secretaria';
     case 'atendente':
     case 'fiscal':
+      // Quem tem região é da regional (vale mais que a lotação)
+      if (perfil.regiao_id != null) return 'secretaria';
       return perfil.secretaria === 'INFRAESTRUTURA' ? 'secretaria' : 'central';
     default:
       return null;
   }
+}
+
+/**
+ * Quais O.S. a pessoa enxerga:
+ * todas (admin/central) · regiao (regional) · legado (secretaria sem região:
+ * só as O.S. sem região) · nenhum (coordenador usa as próprias O.S. por outra tela).
+ */
+export interface EscopoOS {
+  tipo: 'todas' | 'regiao' | 'legado' | 'nenhum';
+  regiaoId: RegiaoId | null;
+}
+
+export function escopoOS(perfil: PerfilPapel | null | undefined): EscopoOS {
+  const papel = papelOS(perfil);
+  if (papel === 'admin' || papel === 'central') return { tipo: 'todas', regiaoId: null };
+  if (papel === 'secretaria') {
+    return [1, 2, 3, 4].includes(perfil?.regiao_id as number)
+      ? { tipo: 'regiao', regiaoId: perfil!.regiao_id as RegiaoId }
+      : { tipo: 'legado', regiaoId: null };
+  }
+  return { tipo: 'nenhum', regiaoId: null };
 }
 
 export const NOME_PAPEL: Record<PapelOS, string> = {
@@ -172,6 +203,18 @@ export const NOME_PAPEL: Record<PapelOS, string> = {
   secretaria: 'Secretaria de Infraestrutura',
   coordenador: 'Coordenador',
 };
+
+/** "Zeladoria Urbana – Região 2" para a regional; o nome padrão do papel nos demais casos. */
+export function nomePapel(perfil: PerfilPapel | null | undefined, regioes?: { id: number; nome: string }[]): string {
+  const papel = papelOS(perfil);
+  if (!papel) return '';
+  const esc = escopoOS(perfil);
+  if (papel === 'secretaria' && esc.tipo === 'regiao') {
+    const nome = regioes?.find((r) => r.id === esc.regiaoId)?.nome || `Região ${esc.regiaoId}`;
+    return `Zeladoria Urbana – ${nome}`;
+  }
+  return NOME_PAPEL[papel];
+}
 
 const PASSOS: Record<Exclude<PapelOS, 'admin'>, string[]> = {
   central: ['Pendente > Na Secretaria', 'Pendente > Cancelado'],

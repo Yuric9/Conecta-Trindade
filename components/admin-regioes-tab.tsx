@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { AlertTriangle, CheckCircle2, Download, Edit2, Map as MapIcon, Phone, Plus, Search, Trash2, UserRound } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, Edit2, Map as MapIcon, Phone, Plus, Search, Trash2, Upload, UserRound } from 'lucide-react';
+import { esquecerRegioesCarregadas } from '@/lib/use-regioes';
 import { COR_REGIAO, REGIAO_IDS, type Bairro, type Regiao, type RegiaoId } from '@/lib/regioes';
 import {
   apagarBairro,
@@ -16,6 +17,7 @@ import {
   importarBairrosDoCronograma,
   salvarBairro,
   salvarRegiao,
+  salvarContornoRegiao,
 } from '@/lib/regioes-api';
 
 type Filtro = 'TODAS' | 'SEM' | RegiaoId;
@@ -82,6 +84,7 @@ export default function AdminRegioesTab() {
     setSalvando(true);
     try {
       const msg = await acao();
+      esquecerRegioesCarregadas(); // mapa e fichas leem a versão nova
       if (msg) setAviso({ tipo: 'ok', texto: msg });
       return true;
     } catch (e: any) {
@@ -146,11 +149,21 @@ export default function AdminRegioesTab() {
     if (!editandoRegiao) return;
     const ok = await executar(async () => {
       const salva = await salvarRegiao(editandoRegiao);
-      setRegioes((atual) => atual.map((r) => (r.id === salva.id ? salva : r)));
+      // A resposta não traz o desenho: mantém o que já estava
+      setRegioes((atual) => atual.map((r) => (r.id === salva.id ? { ...salva, contorno: r.contorno } : r)));
       return `${salva.nome} atualizada.`;
     });
     if (ok) setEditandoRegiao(null);
   };
+
+  // Desenho da região no mapa: arquivo KML exportado do Google Earth
+  const enviarContorno = (id: RegiaoId, arquivo: File | null) =>
+    executar(async () => {
+      const kml = arquivo ? await arquivo.text() : null;
+      const salva = await salvarContornoRegiao(id, kml);
+      setRegioes((atual) => atual.map((r) => (r.id === id ? { ...r, contorno: salva.contorno ?? null } : r)));
+      return kml ? `Desenho da ${salva.nome} salvo: ela já aparece no mapa de O.S.` : `Desenho da ${salva.nome} removido do mapa.`;
+    });
 
   const gravarBairro = async () => {
     if (!editandoBairro) return;
@@ -272,6 +285,39 @@ export default function AdminRegioesTab() {
                 >
                   Ver bairros desta região
                 </button>
+                {/* Desenho no mapa de O.S. */}
+                <div className="mt-3 border-t border-black/5 pt-3 text-xs">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-gray-700">
+                    <MapIcon className="h-3.5 w-3.5 text-gray-500" />
+                    {regiao.contorno ? 'Desenho no mapa ✓' : <span className="italic text-gray-400">Sem desenho no mapa</span>}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <label className={`inline-flex cursor-pointer items-center gap-1 rounded border bg-white px-2 py-1 font-medium ${cor.texto} ${cor.borda} ${salvando ? 'pointer-events-none opacity-50' : ''}`}>
+                      <Upload className="h-3 w-3" />
+                      {regiao.contorno ? 'Trocar KML' : 'Enviar KML'}
+                      <input
+                        type="file"
+                        accept=".kml,application/vnd.google-earth.kml+xml"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const arquivo = e.target.files?.[0] ?? null;
+                          e.target.value = '';
+                          if (arquivo) enviarContorno(id, arquivo);
+                        }}
+                      />
+                    </label>
+                    {regiao.contorno && (
+                      <button
+                        type="button"
+                        disabled={salvando}
+                        onClick={() => enviarContorno(id, null)}
+                        className="rounded px-2 py-1 text-gray-500 hover:text-red-600 disabled:opacity-50"
+                      >
+                        Remover
+                      </button>
+                    )}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           );

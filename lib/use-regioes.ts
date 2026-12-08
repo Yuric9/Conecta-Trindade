@@ -19,6 +19,11 @@ function carregarUmaVez(): Promise<Dados> {
   return cache;
 }
 
+/** Depois de alterar regiões ou bairros: a próxima tela que abrir lê de novo. */
+export function esquecerRegioesCarregadas() {
+  cache = null;
+}
+
 export type SituacaoRegiao = 'sugerida' | 'sem_regiao' | 'sem_bairro' | 'bairro_nao_cadastrado';
 
 export interface RegiaoSugerida {

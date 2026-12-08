@@ -20,7 +20,9 @@ import {
 } from '@/lib/map-icons';
 import { escapeHtml as esc } from '@/lib/utils';
 import type { Chamado } from '@/lib/types';
-import { Search, AlertCircle, MapPin, X } from 'lucide-react';
+import { COR_MAPA_REGIAO, REGIAO_IDS } from '@/lib/regioes';
+import { useRegioes } from '@/lib/use-regioes';
+import { Search, AlertCircle, MapPin, X, Layers } from 'lucide-react';
 
 // Mapa do painel: só os chamados. Os prédios públicos ficam fora para não
 // disputar espaço com os pinos (eles seguem na aba "Prédios públicos").
@@ -33,6 +35,12 @@ export default function AdminMap({ chamados, onSelect }: AdminMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const chamadosLayerRef = useRef<any>(null);
+  const regioesLayerRef = useRef<any>(null);
+
+  // As 4 Regiões de Zeladoria Urbana em destaque (desenho enviado na aba Regiões)
+  const { regioes } = useRegioes();
+  const regioesComDesenho = useMemo(() => regioes.filter((r) => r.contorno), [regioes]);
+  const [mostrarRegioes, setMostrarRegioes] = useState(true);
   const markerLookupRef = useRef<Map<string, any>>(new Map());
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -119,6 +127,7 @@ export default function AdminMap({ chamados, onSelect }: AdminMapProps) {
         className: 'trindade-boundary-tooltip',
       });
 
+      regioesLayerRef.current = L.layerGroup().addTo(map);
       chamadosLayerRef.current = L.layerGroup().addTo(map);
 
       mapRef.current = map;
@@ -134,6 +143,27 @@ export default function AdminMap({ chamados, onSelect }: AdminMapProps) {
       }
     };
   }, []);
+
+  // Desenho das regiões (por baixo dos pinos)
+  useEffect(() => {
+    if (!mapRef.current || !regioesLayerRef.current) return;
+    (async () => {
+      const L = (await import('leaflet')).default;
+      const camada = regioesLayerRef.current;
+      if (!camada) return;
+      camada.clearLayers();
+      if (!mostrarRegioes) return;
+      for (const r of regioesComDesenho) {
+        const cor = COR_MAPA_REGIAO[r.id];
+        const qtd = chamados.filter((c) => c.regiao_id === r.id).length;
+        L.geoJSON(r.contorno as any, {
+          style: { color: cor, weight: 2.5, opacity: 0.9, fillColor: cor, fillOpacity: 0.12 },
+        })
+          .bindTooltip(`<strong>${esc(r.nome)}</strong><br/>${qtd} O.S. nesta lista`, { sticky: true })
+          .addTo(camada);
+      }
+    })();
+  }, [mapaPronto, regioesComDesenho, mostrarRegioes, chamados]);
 
   // Atualização dos marcadores dos chamados
   useEffect(() => {
@@ -314,6 +344,21 @@ export default function AdminMap({ chamados, onSelect }: AdminMapProps) {
           <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
           <span>Chamados no mapa ({chamadosNoMapa.length})</span>
         </div>
+
+        {/* Liga/desliga as regiões */}
+        {regioesComDesenho.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setMostrarRegioes((v) => !v)}
+            aria-pressed={mostrarRegioes}
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg border shadow-md text-xs font-medium ${
+              mostrarRegioes ? 'bg-[#006653] text-white border-[#006653]' : 'bg-white/95 text-gray-700 border-gray-200'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>Regiões</span>
+          </button>
+        )}
       </div>
 
       {/* Legenda */}
@@ -327,6 +372,19 @@ export default function AdminMap({ chamados, onSelect }: AdminMapProps) {
             </div>
           ))}
         </div>
+        {mostrarRegioes && regioesComDesenho.length > 0 && (
+          <div className="pt-1.5 mb-1.5 border-t border-gray-200 space-y-1">
+            {REGIAO_IDS.filter((id) => regioesComDesenho.some((r) => r.id === id)).map((id) => (
+              <div key={id} className="flex items-center gap-1.5">
+                <span
+                  className="w-3 h-3 rounded-sm border-2"
+                  style={{ borderColor: COR_MAPA_REGIAO[id], background: `${COR_MAPA_REGIAO[id]}22` }}
+                />
+                <span>{regioes.find((r) => r.id === id)?.nome}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="pt-1.5 border-t border-gray-200">
           <div className="flex items-center gap-1.5">
             <span className="inline-block w-4 border-t-2 border-dashed border-[#006653]" />
