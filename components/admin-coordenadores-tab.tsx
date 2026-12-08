@@ -12,6 +12,9 @@ import {
   type LinhaCoordenador,
 } from '@/lib/painel-coordenadores';
 import { Button } from '@/components/ui/button';
+import { RegiaoBadge } from '@/components/regiao-badge';
+import { REGIAO_IDS } from '@/lib/regioes';
+import { useRegioes } from '@/lib/use-regioes';
 import {
   HardHat,
   RefreshCw,
@@ -42,6 +45,10 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
   const [soComPendencia, setSoComPendencia] = useState(false);
+  // 'TODAS', 'SEM' (sem região) ou o número da região
+  const [filtroRegiao, setFiltroRegiao] = useState<string>('TODAS');
+  const { regioes } = useRegioes();
+  const nomeRegiao = (id: number) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -73,7 +80,13 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
     [linhas]
   );
 
-  const visiveis = soComPendencia ? linhas.filter((l) => l.abertas > 0 || l.aguardando > 0) : linhas;
+  const verTodasRegioes = papel === 'admin' || papel === 'central';
+  const porRegiao = linhas.filter((l) => {
+    if (!verTodasRegioes || filtroRegiao === 'TODAS') return true;
+    const r = (l as { regiao_id?: number | null }).regiao_id ?? null;
+    return filtroRegiao === 'SEM' ? r === null : r === Number(filtroRegiao);
+  });
+  const visiveis = soComPendencia ? porRegiao.filter((l) => l.abertas > 0 || l.aguardando > 0) : porRegiao;
 
   // Quem cobra o coordenador é a Secretaria (secretário ou atendente da pasta).
   // A central só acompanha os números.
@@ -113,6 +126,22 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
           )}
         </div>
         <div className="flex items-center gap-2">
+          {verTodasRegioes && (
+            <label className="flex items-center gap-1.5 text-xs text-gray-700">
+              Região
+              <select
+                value={filtroRegiao}
+                onChange={(e) => setFiltroRegiao(e.target.value)}
+                className="h-9 rounded-md border border-gray-300 bg-white px-2 text-xs"
+              >
+                <option value="TODAS">Todas</option>
+                {REGIAO_IDS.map((id) => (
+                  <option key={id} value={id}>{nomeRegiao(id)}</option>
+                ))}
+                <option value="SEM">Sem região</option>
+              </select>
+            </label>
+          )}
           <label className="flex items-center gap-1.5 text-xs text-gray-700">
             <input
               type="checkbox"
@@ -179,6 +208,7 @@ export default function AdminCoordenadoresTab({ papel, nomeUsuario, onVerOS, cha
                     <div className="min-w-0">
                       <p className="font-semibold text-gray-900 flex items-center gap-1.5">
                         {l.nome}
+                        <RegiaoBadge regiaoId={(l as { regiao_id?: number | null }).regiao_id} nome={(l as { regiao_id?: number | null }).regiao_id ? nomeRegiao((l as { regiao_id?: number | null }).regiao_id as number) : undefined} />
                         {l.status && l.status !== 'ativo' && (
                           <span className="rounded bg-gray-100 px-1.5 text-[10px] font-bold text-gray-600 uppercase">{l.status}</span>
                         )}

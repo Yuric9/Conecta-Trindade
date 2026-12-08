@@ -19,6 +19,7 @@ export interface LinhaRelatorio {
   executado_em: string | null;
   concluido_em: string | null;
   coordenador_id: string | null;
+  regiao_id: number | null;
   cobrancas: number;
 }
 
@@ -88,6 +89,7 @@ function daLinha(r: any): LinhaRelatorio {
     executado_em: r.executado_em ?? null,
     concluido_em: r.concluido_em ?? null,
     coordenador_id: r.coordenador_id ?? null,
+    regiao_id: r.regiao_id ?? null,
     cobrancas: Number(r.cobrancas) || 0,
   };
 }
@@ -144,6 +146,8 @@ export interface Relatorio {
   porMes: LinhaGrupo[];
   porRua: LinhaGrupo[];
   porCoordenador: (LinhaGrupo & { tempoExecucaoHoras: number | null })[];
+  /** Uma linha por região (chave '1'..'4'); O.S. sem região ficam de fora */
+  porRegiao: LinhaGrupo[];
 }
 
 const horas = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 3600000;
@@ -258,7 +262,13 @@ export function calcularRelatorio(linhas: LinhaRelatorio[], nomeCoordenador: (id
     }))
     .sort((a, b) => b.recebidos - a.recebidos);
 
-  return { resumo: contar(linhas), porServico, porMes, porRua, porCoordenador };
+  const porRegiao = agrupar(
+    linhas,
+    (l) => (l.regiao_id ? String(l.regiao_id) : null),
+    (k) => `Região ${k}`
+  ).sort((a, b) => a.chave.localeCompare(b.chave));
+
+  return { resumo: contar(linhas), porServico, porMes, porRua, porCoordenador, porRegiao };
 }
 
 /** "2,5 dias" / "18 h" */

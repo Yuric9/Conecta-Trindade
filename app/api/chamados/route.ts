@@ -27,29 +27,32 @@ const COLUNAS_PAINEL = [
   'observacoes_internas', 'resposta_cidadao', 'latitude', 'longitude', 'cidadao_id',
   'coordenador_id', 'na_secretaria_em', 'encaminhado_em', 'iniciado_em', 'executado_em',
   'concluido_em', 'visualizado_em', 'foto_execucao_url', 'respondido_em', 'cobrado_em', 'cobrancas',
-  'arquivado_em', 'fotos_expiradas_em', 'bairro', 'bairro_id', 'created_at', 'updated_at',
+  'arquivado_em', 'fotos_expiradas_em', 'bairro', 'bairro_id', 'regiao_id', 'created_at', 'updated_at',
 ].join(',');
 
-// Banco ainda sem a migration 20261208000002 (colunas bairro e bairro_id):
-// as mesmas colunas, menos as do bairro. Assim o portal não para se o código
-// for publicado antes de a migration ser aplicada.
-const COLUNAS_PAINEL_SEM_BAIRRO = COLUNAS_PAINEL.split(',')
-  .filter((c) => c !== 'bairro' && c !== 'bairro_id')
+// Banco ainda sem as migrations 20261208000002 (bairro, bairro_id) e
+// 20261208000003 (regiao_id): as mesmas colunas, menos essas. Assim o portal
+// não para se o código for publicado antes de as migrations serem aplicadas.
+const COLUNAS_NOVAS = ['bairro', 'bairro_id', 'regiao_id'];
+const COLUNAS_PAINEL_SEM_NOVAS = COLUNAS_PAINEL.split(',')
+  .filter((c) => !COLUNAS_NOVAS.includes(c))
   .join(',');
 
-/** O erro é "coluna bairro não existe"? (PostgREST: PGRST204; Postgres: 42703) */
-function faltaColunaBairro(erro: any): boolean {
-  return (erro?.code === 'PGRST204' || erro?.code === '42703') && /bairro/.test(String(erro?.message || ''));
+/** O erro é "coluna bairro/regiao_id não existe"? (PostgREST: PGRST204; Postgres: 42703) */
+function faltaColunaNova(erro: any): boolean {
+  return (
+    (erro?.code === 'PGRST204' || erro?.code === '42703') && /bairro|regiao_id/.test(String(erro?.message || ''))
+  );
 }
 
-/** Roda a consulta com as colunas do bairro; se o banco não as tiver, repete sem elas. */
-async function comOuSemBairro(
+/** Roda a consulta com todas as colunas; se o banco não tiver as novas, repete sem elas. */
+async function comOuSemColunasNovas(
   consulta: (colunas: string) => PromiseLike<{ data: any; error: any }>
 ): Promise<{ data: any; error: any }> {
   const resultado = await consulta(COLUNAS_PAINEL);
-  if (!faltaColunaBairro(resultado.error)) return resultado;
-  console.warn('[API Chamados] Banco sem as colunas de bairro: aplique a migration 20261208000002.');
-  return consulta(COLUNAS_PAINEL_SEM_BAIRRO);
+  if (!faltaColunaNova(resultado.error)) return resultado;
+  console.warn('[API Chamados] Banco sem as colunas de bairro/região: aplique as migrations 20261208000002 e 20261208000003.');
+  return consulta(COLUNAS_PAINEL_SEM_NOVAS);
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -265,7 +268,7 @@ export async function POST(req: NextRequest) {
         };
         let { error: dbError } = await (cliente.from('chamados') as any).insert(linha);
         // Banco ainda sem a coluna bairro: grava o pedido sem ela (o cidadão não fica sem atendimento)
-        if (faltaColunaBairro(dbError)) {
+        if (faltaColunaNova(dbError)) {
           console.warn('[API Chamados] Banco sem a coluna bairro: aplique a migration 20261208000002.');
           delete linha.bairro;
           ({ error: dbError } = await (cliente.from('chamados') as any).insert(linha));
@@ -377,7 +380,7 @@ export async function GET(req: NextRequest) {
 
     if (auth.client) {
       const cliente = auth.client;
-      const { data, error } = await comOuSemBairro((colunas) => {
+      const { data, error } = await comOuSemColunasNovas((colunas) => {
         const consulta = (cliente.from('chamados') as any).select(colunas);
         return (arquivados ? consulta.not('arquivado_em', 'is', null) : consulta.is('arquivado_em', null))
           .order('created_at', { ascending: false })
@@ -483,6 +486,17 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
+    // Região de Zeladoria Urbana (1..4) ou null. O banco confere quem pode mudar.
+    if (body.regiao_id !== undefined) {
+      if (body.regiao_id === null || body.regiao_id === '') {
+        alteracoes.regiao_id = null;
+      } else if ([1, 2, 3, 4].includes(Number(body.regiao_id)) && Number.isInteger(Number(body.regiao_id))) {
+        alteracoes.regiao_id = Number(body.regiao_id);
+      } else {
+        return NextResponse.json({ success: false, error: 'Região inválida. Use 1, 2, 3 ou 4.' }, { status: 400 });
+      }
+    }
+
     // Motivo/observação desta ação (ex.: motivo do cancelamento). Vai para o
     // histórico da O.S.; o gatilho do banco limpa o campo depois.
     const motivo = textoOpcional(body.motivo, 500);
@@ -497,10 +511,10 @@ export async function PATCH(req: NextRequest) {
 
     // Atualização no Supabase, com a sessão do servidor (as regras de RLS valem aqui)
     if (auth.client) {
-      // Se o banco recusar a coluna bairro, a atualização inteira é desfeita
+      // Se o banco recusar a coluna bairro/região, a atualização inteira é desfeita
       // (é uma só transação), então repetir sem ela é seguro.
       const cliente = auth.client;
-      const { data, error } = await comOuSemBairro((colunas) => {
+      const { data, error } = await comOuSemColunasNovas((colunas) => {
         const query = (cliente.from('chamados') as any).update(alteracoes);
         return (id ? query.eq('id', id) : query.eq('protocolo', protocolo)).select(colunas).maybeSingle();
       });
@@ -510,6 +524,12 @@ export async function PATCH(req: NextRequest) {
         // a mensagem já é escrita para a equipe ler.
         if (error.code === 'P0001') {
           return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+        }
+        if (faltaColunaNova(error)) {
+          return NextResponse.json(
+            { success: false, error: 'O banco ainda não tem as regiões: aplique a migration 20261208000003.' },
+            { status: 500 }
+          );
         }
         console.error('[API Chamados] Erro ao atualizar chamado no Supabase:', error);
         return NextResponse.json(

@@ -30,6 +30,8 @@ export interface LinhaCoordenador {
   nome: string;
   telefone: string | null;
   servicos: string[];
+  /** Região do coordenador (null = sem região) */
+  regiao_id: number | null;
   status: string | null;
   abertas: number;
   nao_vistas: number;
@@ -90,6 +92,7 @@ function calcularDemo(chamadosPainel?: any[]): LinhaCoordenador[] {
         nome: p.nome,
         telefone: p.telefone ?? null,
         servicos: p.servicos || [],
+        regiao_id: p.regiao_id ?? null,
         status: p.status ?? null,
         abertas: abertas.length,
         nao_vistas: abertas.filter((c: any) => c.status === 'Encaminhada' && !c.visualizado_em).length,
@@ -134,6 +137,7 @@ export async function carregarPainelCoordenadores(chamadosDemo?: any[]): Promise
   return ((data as any[]) || []).map((r) => ({
     ...r,
     servicos: r.servicos || [],
+    regiao_id: r.regiao_id ?? null,
     tempo_medio_horas: r.tempo_medio_horas === null ? null : Number(r.tempo_medio_horas),
     pendentes: Array.isArray(r.pendentes) ? r.pendentes : [],
   }));

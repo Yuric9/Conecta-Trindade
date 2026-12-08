@@ -3,7 +3,10 @@
 import React, { useState, useMemo } from 'react';
 import type { Profile, UserRole, ChamadoSecretaria, ChamadoCategoria } from '@/lib/types';
 import { SECRETARIAS, SECRETARIAS_ATIVAS, CATEGORIAS, getCategoriaInfo } from '@/lib/types';
-import { papelOS, NOME_PAPEL } from '@/lib/os-status';
+import { papelOS, nomePapel } from '@/lib/os-status';
+import { REGIAO_IDS, ehRegiaoId, type RegiaoId } from '@/lib/regioes';
+import { useRegioes } from '@/lib/use-regioes';
+import { RegiaoBadge } from '@/components/regiao-badge';
 import { CategoriaIcone } from '@/components/categoria-icone';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -119,6 +122,9 @@ export default function AdminUsersTab({
   const [formRole, setFormRole] = useState<UserRole>('cidadao');
   const [formSecretaria, setFormSecretaria] = useState<ChamadoSecretaria | 'TODAS' | 'NONE'>('NONE');
   const [formCargo, setFormCargo] = useState('');
+  const [formRegiao, setFormRegiao] = useState<RegiaoId | 'NONE'>('NONE');
+  const { regioes } = useRegioes();
+  const nomeRegiao = (id: number) => regioes.find((r) => r.id === id)?.nome || `Região ${id}`;
   const [formServicos, setFormServicos] = useState<ChamadoCategoria[]>([]);
   const [formStatus, setFormStatus] = useState<'ativo' | 'inativo' | 'bloqueado'>('ativo');
   const [formSenha, setFormSenha] = useState('');
@@ -193,6 +199,7 @@ export default function AdminUsersTab({
     setFormRole('atendente');
     setFormSecretaria('NONE');
     setFormCargo('');
+    setFormRegiao('NONE');
     setFormServicos([]);
     setFormStatus('ativo');
     setFormSenha('');
@@ -209,6 +216,7 @@ export default function AdminUsersTab({
     setFormRole(profile.role || 'cidadao');
     setFormSecretaria(profile.secretaria || 'NONE');
     setFormCargo(profile.cargo || '');
+    setFormRegiao(ehRegiaoId(profile.regiao_id) ? profile.regiao_id : 'NONE');
     setFormServicos(profile.servicos || []);
     setFormStatus(profile.status || 'ativo');
     setFormSenha('');
@@ -221,6 +229,10 @@ export default function AdminUsersTab({
   // telefone (para ser avisado no WhatsApp).
   const faltaServico = isCoordenador && formServicos.length === 0;
   const faltaTelefone = isCoordenador && !formTelefone.trim();
+  // Coordenador e gestor sempre pertencem a uma região
+  const exigeRegiao = formRole === 'coordenador' || formRole === 'gestor';
+  const podeTerRegiao = exigeRegiao || formRole === 'atendente' || formRole === 'fiscal';
+  const faltaRegiao = exigeRegiao && formRegiao === 'NONE';
 
   const alternarServico = (id: ChamadoCategoria) => {
     setFormServicos((atual) => (atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]));
@@ -231,6 +243,10 @@ export default function AdminUsersTab({
     setErroForm(null);
     if (!formNome.trim() || !formEmail.trim()) return;
     if (faltaServico || faltaTelefone) return;
+    if (faltaRegiao) {
+      setErroForm('Escolha a região: coordenador e gestor pertencem a uma das regiões.');
+      return;
+    }
     if (!editingProfile && formSenha.length < 8) {
       setErroForm('Defina uma senha com pelo menos 8 caracteres.');
       return;
@@ -245,6 +261,7 @@ export default function AdminUsersTab({
       role: formRole,
       secretaria: formSecretaria === 'NONE' ? null : formSecretaria,
       cargo: formCargo.trim() || undefined,
+      regiao_id: podeTerRegiao && formRegiao !== 'NONE' ? formRegiao : null,
       servicos: isCoordenador ? formServicos : [],
       status: formStatus,
       created_at: editingProfile?.created_at || new Date().toISOString(),
@@ -479,9 +496,10 @@ export default function AdminUsersTab({
                                 : 'bg-indigo-50 text-indigo-800 border-indigo-200'
                             }`}
                           >
-                            {NOME_PAPEL[papelOS(p)!]}
+                            {nomePapel(p, regioes)}
                           </span>
                         )}
+                        {ehRegiaoId(p.regiao_id) && <RegiaoBadge regiaoId={p.regiao_id} nome={nomeRegiao(p.regiao_id)} className="mb-1 mr-1" />}
                         {p.secretaria === 'TODAS' ? (
                           <span className="text-emerald-700 font-semibold text-xs bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
                             Todas as Secretarias
@@ -690,6 +708,29 @@ export default function AdminUsersTab({
                 </Select>
               </div>
             </div>
+
+            {podeTerRegiao && (
+              <div>
+                <Label className="text-xs font-semibold text-gray-700">Região{exigeRegiao ? ' *' : ''}</Label>
+                <Select value={String(formRegiao)} onValueChange={(v) => setFormRegiao(v === 'NONE' ? 'NONE' : (Number(v) as RegiaoId))}>
+                  <SelectTrigger className="h-9 text-xs mt-1" aria-label="Região">
+                    <SelectValue placeholder="Escolha a região" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {!exigeRegiao && <SelectItem value="NONE">Nenhuma (Central)</SelectItem>}
+                    {REGIAO_IDS.map((id) => (
+                      <SelectItem key={id} value={String(id)}>{nomeRegiao(id)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  {exigeRegiao
+                    ? 'Obrigatória: a pessoa só vê e atende as O.S. da própria região.'
+                    : 'Quem tem região atua na regional; sem região, fica na Central.'}
+                </p>
+                {faltaRegiao && <p className="text-[11px] text-red-600 mt-0.5">Escolha a região.</p>}
+              </div>
+            )}
 
             {isCoordenador && (
               <div className="rounded-lg border border-orange-200 bg-orange-50/50 p-3">

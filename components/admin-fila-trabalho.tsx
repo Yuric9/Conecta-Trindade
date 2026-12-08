@@ -1,5 +1,6 @@
 'use client';
 import { InfoRegiaoOS } from '@/components/ficha-os';
+import { RegiaoBadge } from '@/components/regiao-badge';
 
 /**
  * "Minha fila": o painel de trabalho de cada função.
@@ -249,6 +250,7 @@ function ItemFila({
       <button type="button" onClick={onAbrir} className="min-w-0 flex-1 text-left">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-mono text-xs font-bold text-[#006653]">{c.protocolo}</span>
+          <RegiaoBadge regiaoId={c.regiao_id} />
           <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${info.badge}`}>{info.label}</span>
           {c.prioridade === 'ALTA' || c.prioridade === 'URGENTE' ? (
             <span className="rounded border border-orange-300 bg-orange-50 px-1.5 text-[10px] font-bold text-orange-800">

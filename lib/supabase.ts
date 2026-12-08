@@ -34,6 +34,7 @@ export interface ChamadoRow {
   endereco: string;
   foto_url: string | null;
   status: StatusChamado;
+  regiao_id?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -65,6 +66,7 @@ export interface ChamadoUpdate {
   foto_url?: string | null;
   status?: StatusChamado;
   created_at?: string;
+  regiao_id?: number | null;
   updated_at?: string;
 }
 

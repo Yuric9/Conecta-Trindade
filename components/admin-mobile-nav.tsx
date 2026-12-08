@@ -17,10 +17,11 @@ import {
   HardHat,
   Inbox,
   Map as MapIcon,
+  Gauge,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-export type AbaAdmin = 'fila' | 'dashboard' | 'chamados' | 'coordenadores' | 'usuarios' | 'orgaos' | 'regioes' | 'mapa' | 'rsu' | 'relatorios' | 'configuracoes';
+export type AbaAdmin = 'fila' | 'dashboard' | 'chamados' | 'coordenadores' | 'usuarios' | 'orgaos' | 'regioes' | 'regioes-painel' | 'mapa' | 'rsu' | 'relatorios' | 'configuracoes';
 
 const PRINCIPAIS: { id: AbaAdmin; label: string; icon: typeof Menu }[] = [
   { id: 'fila', label: 'Minha fila', icon: Inbox },
@@ -32,6 +33,7 @@ const PRINCIPAIS: { id: AbaAdmin; label: string; icon: typeof Menu }[] = [
 
 const OUTRAS: { id: AbaAdmin; label: string; icon: typeof Menu }[] = [
   { id: 'coordenadores', label: 'Coordenadores', icon: HardHat },
+  { id: 'regioes-painel', label: 'Painel das regionais', icon: Gauge },
   { id: 'regioes', label: 'Regiões e bairros', icon: MapIcon },
   { id: 'orgaos', label: 'Prédios públicos', icon: Building2 },
   { id: 'rsu', label: 'Coleta de lixo', icon: Truck },
