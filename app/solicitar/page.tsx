@@ -543,8 +543,9 @@ export default function SolicitarPage() {
                           Categoria do Serviço *
                         </FormLabel>
                         <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
+                          // A caixa às vezes avisa um valor vazio ao aparecer e apagava
+                          // o serviço vindo da página inicial: vazio é ignorado.
+                          onValueChange={(v) => v && field.onChange(v)}
                           value={field.value}
                           disabled={isSubmitting}
                         >
