@@ -1281,12 +1281,12 @@ export default function AdminPage() {
 
       {/* Admin header bar */}
       <div className="ct-malha-urbana text-white">
-        <div className="w-full px-4 sm:px-6 lg:px-8 pt-5 pb-5 md:pb-0 md:pt-6 flex items-end justify-between gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 pt-3 pb-3 md:pb-0 md:pt-6 flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-heading">
+            <h1 className="text-lg sm:text-2xl font-bold font-heading">
               {papel === 'central' || papel === 'secretaria' ? nomePapel(profile, regioesCad) : 'Painel de gestão'}
             </h1>
-            <p className="text-emerald-50/90 text-sm mt-0.5">
+            <p className="text-emerald-50/90 text-xs sm:text-sm mt-0.5">
               {profile?.nome ? `Olá, ${profile.nome.split(' ')[0]}` : 'Conecta Trindade'}
             </p>
           </div>
@@ -1334,11 +1334,11 @@ export default function AdminPage() {
         </nav>
       </div>
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
 
         {/* Números: clicar filtra a lista de O.S. (a fila tem os números dela) */}
         <div className={adminTab === 'fila' || adminTab === 'relatorios' || adminTab === 'regioes-painel' ? 'hidden' : undefined}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+        <div className="-mx-4 px-4 flex gap-2 overflow-x-auto pb-1 mb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-3 sm:mb-6 sm:overflow-visible">
           {[
             { label: 'Novas (central)', value: stats.pendentes, icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50', status: 'Pendente', atrasado: false },
             { label: 'Na Regional', value: stats.naSecretaria, icon: Building2, color: 'text-indigo-600', bg: 'bg-indigo-50', status: 'Na Secretaria', atrasado: false },
@@ -1358,17 +1358,17 @@ export default function AdminPage() {
                   setFilterStatus(stat.status);
                   setFilterAtrasado(stat.atrasado);
                 }}
-                className={`group text-left bg-white rounded-lg border p-3 sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006653] ${
+                className={`group shrink-0 text-left bg-white rounded-lg border px-3 py-2 sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006653] ${
                   ativo ? 'border-[#006653] ring-1 ring-[#006653]' : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
                 <div className="flex items-center gap-2.5 sm:gap-3">
-                  <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-md ${stat.bg} flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105`}>
-                    <Icon className={`w-5 h-5 ${stat.color}`} />
+                  <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-md ${stat.bg} flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105`}>
+                    <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight tabular-nums">{stat.value}</p>
-                    <p className="text-xs sm:text-sm text-gray-500 leading-snug">{stat.label}</p>
+                    <p className="text-lg sm:text-2xl font-bold text-gray-900 leading-tight tabular-nums">{stat.value}</p>
+                    <p className="text-[11px] sm:text-sm text-gray-500 leading-snug whitespace-nowrap sm:whitespace-normal">{stat.label}</p>
                   </div>
                 </div>
               </button>
@@ -1801,8 +1801,8 @@ export default function AdminPage() {
         {adminTab === 'chamados' && (
           <>
             {/* Toolbar com Ações, Filtros e Botão de Nova O.S. */}
-            <div className="flex flex-wrap items-center gap-3 mb-6 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-              <div className="flex gap-1 bg-gray-100 rounded-lg p-1 max-w-full overflow-x-auto [&>button]:shrink-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-6 bg-white p-2.5 sm:p-3 rounded-xl border border-gray-200 shadow-sm">
+              <div className="hidden sm:flex gap-1 bg-gray-100 rounded-lg p-1 max-w-full overflow-x-auto [&>button]:shrink-0">
                 <button
                   onClick={() => { setView('os'); setOsViewMode('table'); }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
@@ -1836,7 +1836,7 @@ export default function AdminPage() {
                 </button>
               </div>
 
-              <div className="relative w-full basis-full md:basis-auto md:w-auto md:min-w-[200px] flex-1 md:max-w-xs">
+              <div className="relative min-w-0 flex-1 md:min-w-[200px] md:max-w-xs">
                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
                   type="text"
@@ -1852,10 +1852,11 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => setFiltrosAbertos((v) => !v)}
                 aria-expanded={filtrosAbertos}
-                className="md:hidden flex items-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-gray-50 text-xs font-semibold text-gray-700"
+                className="md:hidden flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-gray-200 bg-gray-50 text-xs font-semibold text-gray-700"
+                aria-label="Filtros"
               >
                 <Filter className="w-4 h-4" />
-                Filtros
+                <span className="hidden min-[400px]:inline">Filtros</span>
                 {(filterCategoria !== 'TODAS' ? 1 : 0) + (filterCoordenador !== 'TODOS' ? 1 : 0) + (filterAtrasado ? 1 : 0) > 0 && (
                   <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#006653] text-white text-[10px] leading-[18px] text-center">
                     {(filterCategoria !== 'TODAS' ? 1 : 0) + (filterCoordenador !== 'TODOS' ? 1 : 0) + (filterAtrasado ? 1 : 0)}
@@ -1863,7 +1864,7 @@ export default function AdminPage() {
                 )}
               </button>
 
-              <div className={`${filtrosAbertos ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-3 md:contents`}>
+              <div className={`${filtrosAbertos ? 'flex' : 'hidden'} order-last md:order-none w-full flex-wrap items-center gap-3 md:contents`}>
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-gray-400" />
                 <Select value={filterCategoria} onValueChange={(v) => setFilterCategoria(v as any)}>
@@ -1942,7 +1943,7 @@ export default function AdminPage() {
                     setFilterAtrasado(false);
                     setSearchTerm('');
                   }}
-                  className="flex items-center gap-1 px-2 py-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
+                  className="order-last md:order-none flex items-center gap-1 px-2 py-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
                   title="Limpar todos os filtros"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -1950,17 +1951,19 @@ export default function AdminPage() {
                 </button>
               )}
 
-              <div className="flex items-center gap-2 ml-auto">
+              <div className="flex items-center gap-2 md:ml-auto">
                 <span className="text-xs font-medium text-gray-500 whitespace-nowrap bg-gray-50 px-2.5 py-1.5 rounded-full border border-gray-200 hidden sm:inline">
                   {filteredChamados.length} de {chamados.length} O.S.
                 </span>
 
                 <Button
                   onClick={() => setIsNewChamadoOpen(true)}
-                  className="bg-[#006653] hover:bg-[#004d3e] text-white text-xs h-9 px-3.5 gap-1.5 shadow-sm font-semibold whitespace-nowrap"
+                  className="bg-[#006653] hover:bg-[#004d3e] text-white text-xs h-9 px-3 sm:px-3.5 gap-1.5 shadow-sm font-semibold whitespace-nowrap"
+                  aria-label="Nova Ordem de Serviço"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Nova Ordem de Serviço</span>
+                  <span className="sm:hidden">Nova</span>
+                  <span className="hidden sm:inline">Nova Ordem de Serviço</span>
                 </Button>
               </div>
             </div>
@@ -1996,9 +1999,9 @@ export default function AdminPage() {
 
             <Card className="border-gray-200 shadow-sm overflow-hidden bg-white mb-6">
               {/* Filtros rápidos por status de O.S. e ações */}
-              <div className="p-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-gray-50 to-white">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-semibold text-gray-500 mr-1 flex items-center gap-1">
+              <div className="p-2.5 sm:p-3.5 border-b border-gray-100 flex items-center justify-between gap-2 sm:gap-3 sm:flex-wrap bg-gradient-to-r from-gray-50 to-white">
+                <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
+                  <span className="hidden sm:flex text-xs font-semibold text-gray-500 mr-1 items-center gap-1">
                     <Filter className="w-3.5 h-3.5 text-[#006653]" />
                     Status da O.S.:
                   </span>
@@ -2023,7 +2026,7 @@ export default function AdminPage() {
                     <button
                       key={st.id}
                       onClick={() => setFilterStatus(st.id)}
-                      className={`text-xs px-2.5 py-1 rounded-full font-medium border transition-all flex items-center gap-1.5 ${
+                      className={`${st.count === 0 && st.id !== 'TODOS' && filterStatus !== st.id ? 'hidden sm:flex' : 'flex'} shrink-0 whitespace-nowrap text-xs px-2.5 py-1.5 sm:py-1 rounded-full font-medium border transition-all items-center gap-1.5 ${
                         filterStatus === st.id
                           ? 'bg-[#006653] text-white border-[#006653] shadow-xs'
                           : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
@@ -2042,24 +2045,25 @@ export default function AdminPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <Button
                     onClick={fetchChamadosFromDatabase}
                     variant="outline"
                     size="sm"
                     disabled={refreshing}
-                    className="gap-1.5 text-xs border-gray-300 text-gray-700 hover:bg-gray-50 h-8 font-medium"
+                    className="gap-1.5 text-xs border-gray-300 text-gray-700 hover:bg-gray-50 h-8 w-8 p-0 sm:w-auto sm:px-3 font-medium"
                     title="Recarregar chamados salvos do banco de dados"
+                    aria-label="Atualizar"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#006653]' : ''}`} />
-                    <span>{refreshing ? 'Atualizando...' : 'Atualizar'}</span>
+                    <span className="hidden sm:inline">{refreshing ? 'Atualizando...' : 'Atualizar'}</span>
                   </Button>
 
                   <Button
                     onClick={exportCsv}
                     variant="outline"
                     size="sm"
-                    className="gap-1.5 text-xs border-[#006653] text-[#006653] hover:bg-emerald-50 h-8 font-medium"
+                    className="hidden sm:inline-flex gap-1.5 text-xs border-[#006653] text-[#006653] hover:bg-emerald-50 h-8 font-medium"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Exportar CSV</span>
@@ -2067,7 +2071,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="px-3 sm:px-4 py-2.5 border-b border-gray-100 bg-white flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-gray-600">
+              <div className="hidden sm:flex px-3 sm:px-4 py-2.5 border-b border-gray-100 bg-white flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-gray-600">
                 <span className="font-bold text-gray-700">Legenda:</span>
                 {STATUS_OS.map((st) => (
                   <span key={st} className="inline-flex items-center gap-1.5">
@@ -2213,8 +2217,8 @@ export default function AdminPage() {
                     </div>
                   )}
                 {osViewMode === 'cards' && (
-                  <div className="p-3 sm:p-4">
-                    <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+                  <div className="p-2.5 sm:p-4">
+                    <div className="grid gap-2.5 sm:gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
                       {filteredChamados.map((c) => {
                         const catInfo = getCategoriaInfo(c.categoria);
                         const address = c.endereco_texto || (c as any).endereco || 'Trindade - GO';
@@ -2226,46 +2230,58 @@ export default function AdminPage() {
                             className={`border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer ${vencido ? 'border-l-4 border-l-red-500' : ''}`}
                             onClick={() => openDetail(c)}
                           >
-                            <CardContent className="p-4">
+                            <CardContent className="p-3 sm:p-4">
+                              {/* Serviço + status */}
                               <div className="flex items-start justify-between gap-2">
-                                <Badge className="font-mono bg-emerald-50 text-[#006653] border border-emerald-200">{c.protocolo}</Badge>
-                                <RegiaoBadge regiaoId={c.regiao_id} className="ml-1" />
-                                <div className="flex flex-col items-end">
+                                <div className="flex items-center gap-2 min-w-0 font-semibold text-gray-900">
+                                  <CategoriaIcone categoria={catInfo.id} className="w-4 h-4 shrink-0" />
+                                  <span className="truncate">{catInfo?.label || c.categoria}</span>
+                                </div>
+                                <div className="flex flex-col items-end shrink-0">
                                   <StatusBadge status={c.status} />
                                   <SinaisCentral chamado={c} />
                                 </div>
                               </div>
-                              <div className="mt-3 flex items-center gap-2 font-semibold text-gray-800">
-                                <CategoriaIcone categoria={catInfo.id} className="w-4 h-4" />
-                                {catInfo?.label || c.categoria}
-                              </div>
-                              <p className="mt-2 text-xs text-gray-600 line-clamp-2">{c.descricao || 'Sem descrição informada'}</p>
-                              <div className="mt-3 space-y-1.5 text-xs">
-                                <div className="flex gap-2 text-gray-700">
+                              <p className="mt-1 text-xs text-gray-600 line-clamp-1 sm:line-clamp-2">{c.descricao || 'Sem descrição informada'}</p>
+
+                              {/* Onde, quem e prazo */}
+                              <div className="mt-2 space-y-1 text-xs">
+                                <div className="flex items-center gap-2 text-gray-700">
                                   <MapPin className="w-3.5 h-3.5 text-[#006653] shrink-0" />
                                   <span className="truncate">{address}</span>
                                 </div>
-                                <div className="flex gap-2 text-gray-700">
+                                <div className="hidden sm:flex gap-2 text-gray-700">
                                   <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                                   <span className="truncate">{c.cidadao_nome || (c as any).nome_cidadao || 'Cidadão Trindadense'}</span>
                                 </div>
-                                <div className="flex gap-2 text-gray-700">
-                                  <HardHat className="w-3.5 h-3.5 text-orange-600 shrink-0" />
-                                  <span className={`truncate ${coord ? '' : 'italic text-gray-400'}`}>{coord || 'Não encaminhada'}</span>
-                                </div>
+                                {coord && (
+                                  <div className="flex gap-2 text-gray-700">
+                                    <HardHat className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+                                    <span className="truncate">{coord}</span>
+                                  </div>
+                                )}
                                 {c.sla_limite && (
                                   <div className={`flex gap-2 ${vencido ? 'text-red-700 font-semibold' : 'text-gray-700'}`}>
                                     <Clock className="w-3.5 h-3.5 shrink-0" />
-                                    <span>
-                                      Prazo {formatData(c.sla_limite)}
+                                    <span className="truncate">
+                                      Prazo {formatData(c.sla_limite).slice(0, 10)}
                                       {osEmAberto(c.status) && ` · ${vencido ? 'vencido' : prazoRestante(c.sla_limite)}`}
                                     </span>
                                   </div>
                                 )}
                               </div>
-                              <div className="mt-4 pt-3 border-t flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                <AcaoPrincipalOS chamado={c} papel={papel} ocupado={updatingId === (c.id || c.protocolo)} acoes={acoesDaOS(c)} />
-                                <OSContextMenu chamado={c} papel={papel} enabled={menuContextoAtivo} acoes={acoesDaOS(c)} />
+
+                              {/* Protocolo e ações */}
+                              <div className="mt-2.5 pt-2.5 border-t flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
+                                <div className="min-w-0 flex items-center gap-1.5">
+                                  <span className="font-mono text-[11px] font-bold text-[#006653] bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 whitespace-nowrap">{c.protocolo}</span>
+                                  <span className="hidden min-[420px]:inline text-[11px] text-gray-400 whitespace-nowrap" title={formatData(c.created_at)}>{tempoRelativo(c.created_at)}</span>
+                                  <span className="hidden sm:inline"><RegiaoBadge regiaoId={c.regiao_id} /></span>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <AcaoPrincipalOS chamado={c} papel={papel} ocupado={updatingId === (c.id || c.protocolo)} acoes={acoesDaOS(c)} />
+                                  <OSContextMenu chamado={c} papel={papel} enabled={menuContextoAtivo} acoes={acoesDaOS(c)} />
+                                </div>
                               </div>
                             </CardContent>
                           </Card>
